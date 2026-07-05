@@ -18,7 +18,7 @@ Internal Android CRM for KrishiFarms field and office operations — farmer mana
 | **Gradle module** | `:app` (single-module monolith; multi-module split planned) |
 | **Min / Target SDK** | 26 / 35 |
 | **API base (debug/release)** | `https://krishifarms-backend.vercel.app/api/v1/` |
-| **Auth** | Firebase Phone OTP → `POST /auth/firebase-login` → CRM JWT |
+| **Auth** | Firebase Phone OTP (`krishifarms-prod`) → `POST /auth/firebase-login` → CRM JWT |
 
 ---
 
@@ -66,6 +66,21 @@ Designed for 3–10 users initially, scaling to 100+ without architectural rewor
 | Media | `POST /media/upload` (multipart) |
 
 Per-module CRUD endpoints follow REST conventions: `/farmers`, `/procurements`, `/expenses`, `/workers`, etc.
+
+### Firebase (phone OTP only)
+
+| Item | Value |
+|------|--------|
+| **Project** | `krishifarms-prod` |
+| **Config file** | `app/google-services.json` (from Firebase Console) |
+| **Sign-in method** | Authentication → Phone (enabled) |
+| **Backend verify** | EC2 needs `FIREBASE_PROJECT_ID=krishifarms-prod` + service account JSON |
+
+Add your **debug SHA-1** in Firebase Console (Project settings → Android app) for OTP on dev builds:
+
+```bash
+keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android
+```
 
 ---
 
