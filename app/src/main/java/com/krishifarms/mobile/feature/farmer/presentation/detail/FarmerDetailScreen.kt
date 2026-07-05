@@ -36,6 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.krishifarms.mobile.R
 import com.krishifarms.mobile.core.ui.components.SyncStatusIcon
 import com.krishifarms.mobile.core.ui.components.syncStatusLabel
+import com.krishifarms.mobile.feature.comments.presentation.CommentThread
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -146,6 +147,10 @@ fun FarmerDetailScreen(
                             }
                         }
                     }
+                    CommentThread(
+                        entityType = "farmer",
+                        entityId = farmer.id,
+                    )
                 }
             }
         }

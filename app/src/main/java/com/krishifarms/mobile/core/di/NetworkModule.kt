@@ -1,6 +1,7 @@
 package com.krishifarms.mobile.core.di
 
 import com.krishifarms.mobile.BuildConfig
+import com.krishifarms.mobile.core.network.DeviceHeadersInterceptor
 import com.krishifarms.mobile.core.network.interceptor.AuthInterceptor
 import com.krishifarms.mobile.core.network.interceptor.ConnectivityInterceptor
 import com.krishifarms.mobile.feature.auth.data.remote.AuthApi
@@ -44,7 +45,9 @@ object NetworkModule {
     @Named(AUTH_CLIENT)
     fun provideAuthOkHttpClient(
         loggingInterceptor: HttpLoggingInterceptor,
+        deviceHeadersInterceptor: DeviceHeadersInterceptor,
     ): OkHttpClient = OkHttpClient.Builder()
+        .addInterceptor(deviceHeadersInterceptor)
         .addInterceptor(loggingInterceptor)
         .connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
@@ -58,7 +61,9 @@ object NetworkModule {
         loggingInterceptor: HttpLoggingInterceptor,
         connectivityInterceptor: ConnectivityInterceptor,
         authInterceptor: AuthInterceptor,
+        deviceHeadersInterceptor: DeviceHeadersInterceptor,
     ): OkHttpClient = OkHttpClient.Builder()
+        .addInterceptor(deviceHeadersInterceptor)
         .addInterceptor(connectivityInterceptor)
         .addInterceptor(loggingInterceptor)
         .addInterceptor(authInterceptor)

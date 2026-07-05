@@ -45,10 +45,12 @@ import com.krishifarms.mobile.feature.farmer.navigation.farmerGraph
 import com.krishifarms.mobile.feature.procurement.presentation.detail.ProcurementDetailScreen
 import com.krishifarms.mobile.feature.procurement.presentation.form.ProcurementFormScreen
 import com.krishifarms.mobile.feature.procurement.presentation.list.ProcurementListScreen
-import com.krishifarms.mobile.feature.worker.navigation.workerRoutes
-import com.krishifarms.mobile.feature.document.navigation.DocumentRoutes
+import com.krishifarms.mobile.core.ui.sync.SyncDebugScreen
 import com.krishifarms.mobile.feature.document.navigation.documentRoutes
 import com.krishifarms.mobile.feature.document.presentation.list.DocumentListScreen
+import com.krishifarms.mobile.feature.settings.presentation.SettingsScreen
+import com.krishifarms.mobile.feature.worker.navigation.workerRoutes
+import com.krishifarms.mobile.feature.document.navigation.DocumentRoutes
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -361,21 +363,16 @@ fun MainNavGraph(
 
                 composable(Routes.SETTINGS) {
                     GuardedRoute(Routes.SETTINGS, permissionManager, ::goDashboard) {
-                        FeatureStubScreen(
-                            title = stringResource(R.string.settings_title),
-                            subtitle = stringResource(R.string.settings_subtitle),
+                        SettingsScreen(
                             onLogout = onLogout,
+                            onOpenSyncDebug = { guardedNavigate(Routes.SYNC) },
                         )
                     }
                 }
 
                 composable(Routes.SYNC) {
                     GuardedRoute(Routes.SYNC, permissionManager, ::goDashboard) {
-                        FeatureStubScreen(
-                            title = stringResource(R.string.sync_title),
-                            subtitle = stringResource(R.string.sync_subtitle),
-                            onNavigateBack = { navController.popBackStack() },
-                        )
+                        SyncDebugScreen()
                     }
                 }
             }
