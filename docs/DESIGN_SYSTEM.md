@@ -141,4 +141,4 @@ Licensed under the SIL Open Font License, Version 1.1.
 | [PRODUCT_ARCHITECTURE.md](PRODUCT_ARCHITECTURE.md) | Full component catalog, layout patterns, rollout phases |
 | [AGENTS.md](AGENTS.md) | Agent onboarding — design system status |
 
-*Last updated: Canopia-inspired theme on branch `initial-commit`.*
+*Last updated: Canopia-inspired theme on branch `main`.*

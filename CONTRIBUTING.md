@@ -4,9 +4,25 @@ Internal KrishiFarms project. Coordinate with the team before large architectura
 
 ## Getting started
 
-1. Clone the repo and check out `initial-commit`.
+1. Clone the repo and check out `main`.
 2. Read [`docs/AGENTS.md`](docs/AGENTS.md) — primary guide for humans and AI agents.
 3. Create `local.properties` with your Android SDK path (see `README.md`).
+
+## Branch strategy
+
+| Branch | Purpose |
+|--------|---------|
+| **`main`** | Stable source of truth — always buildable; merge via PR only |
+| **`feature/*`** | Short-lived work branches (e.g. `feature/firebase-phone-auth`) |
+| **`initial-commit`** | Legacy — do not use for new work; retained for history only |
+
+```bash
+git checkout main && git pull
+git checkout -b feature/my-change
+# … work, commit …
+git push -u origin feature/my-change
+# Open PR → main
+```
 
 ## Code conventions
 

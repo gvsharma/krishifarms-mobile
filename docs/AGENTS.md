@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Audience** | AI coding agents, Android developers, reviewers |
-| **Branch** | `initial-commit` |
+| **Branch** | `main` (stable integration branch) |
 | **Package** | `com.krishifarms.mobile` |
 | **When to read** | First file in every new session before editing code |
 
@@ -109,7 +109,7 @@ Each feature follows: `data/` → `domain/` → `presentation/` → `di/` → `n
 
 ## Module implementation status
 
-Status reflects **code completeness** and **navigation wiring** in `MainNavGraph.kt` (verified against `initial-commit` branch). **Target phase** column maps to the phased rollout in [PRODUCT_ARCHITECTURE.md §11](PRODUCT_ARCHITECTURE.md#11-screen-by-screen-implementation-plan).
+Status reflects **code completeness** and **navigation wiring** in `MainNavGraph.kt` (verified against `main`). **Target phase** column maps to the phased rollout in [PRODUCT_ARCHITECTURE.md §11](PRODUCT_ARCHITECTURE.md#11-screen-by-screen-implementation-plan).
 
 | Module | Code | Nav wired | Target phase | Notes |
 |--------|:----:|:---------:|:------------:|-------|
@@ -337,4 +337,4 @@ No CI workflows (`.github/workflows`) are configured yet.
 
 ---
 
-*Last verified against branch `initial-commit`. Update this file when module status or repo structure changes.*
+*Last verified against branch `main`. Update this file when module status or repo structure changes.*

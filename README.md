@@ -14,7 +14,7 @@ Internal Android CRM for KrishiFarms field and office operations — farmer mana
 |------|-------|
 | **Package** | `com.krishifarms.mobile` |
 | **Repo** | https://github.com/gvsharma/krishifarms-mobile |
-| **Branch** | `initial-commit` |
+| **Branch** | `main` (stable) — feature branches merge via PR |
 | **Gradle module** | `:app` (single-module monolith; multi-module split planned) |
 | **Min / Target SDK** | 26 / 35 |
 | **API base (debug/release)** | `https://krishifarms-backend.vercel.app/api/v1/` |
@@ -89,10 +89,10 @@ keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -sto
 ```bash
 git clone https://github.com/gvsharma/krishifarms-mobile.git
 cd krishifarms-mobile
-git checkout initial-commit
+git checkout main
 ```
 
-All active development on this branch lives in a **single `:app` module**. Future Gradle splits are commented in `settings.gradle.kts`.
+All active development targets **`main`** (stable). Use short-lived `feature/*` branches and open PRs into `main`. The legacy `initial-commit` branch is no longer used for integration.
 
 ---
 

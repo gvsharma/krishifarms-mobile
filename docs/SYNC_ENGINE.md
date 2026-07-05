@@ -239,4 +239,4 @@ Room database version **4** includes:
 - `sync_metadata` (per-entity-type last sync timestamp)
 - `sync_conflicts` (manual resolution queue)
 
-Uses `fallbackToDestructiveMigration()` during active development on `initial-commit` branch.
+Uses `fallbackToDestructiveMigration()` during active development on `main` (pre-release).
