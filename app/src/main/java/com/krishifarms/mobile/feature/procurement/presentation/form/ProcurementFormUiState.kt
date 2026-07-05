@@ -1,22 +1,16 @@
 package com.krishifarms.mobile.feature.procurement.presentation.form
 
+import com.krishifarms.mobile.feature.procurement.domain.model.CropTypeOption
 import com.krishifarms.mobile.feature.procurement.domain.model.FarmerOption
 
 data class ProcurementFormUiState(
     val isLoading: Boolean = true,
     val farmers: List<FarmerOption> = emptyList(),
+    val cropOptions: List<CropTypeOption> = emptyList(),
     val selectedFarmerId: String? = null,
-    val crop: String = "",
-    val village: String = "",
+    val selectedCropTypeId: String? = null,
     val bags: String = "",
     val weight: String = "",
-    val moisture: String = "",
-    val rate: String = "",
-    val deductions: String = "",
-    val netAmount: Double = 0.0,
-    val localImagePath: String? = null,
-    val localBillPath: String? = null,
-    val cropOptions: List<String> = DEFAULT_CROPS,
     val isSaving: Boolean = false,
     val saveSuccess: Boolean = false,
     val savedProcurementId: String? = null,
@@ -26,16 +20,6 @@ data class ProcurementFormUiState(
     val selectedFarmer: FarmerOption?
         get() = farmers.find { it.id == selectedFarmerId }
 
-    companion object {
-        val DEFAULT_CROPS = listOf(
-            "Paddy",
-            "Cotton",
-            "Maize",
-            "Chilli",
-            "Turmeric",
-            "Groundnut",
-            "Soybean",
-            "Sunflower",
-        )
-    }
+    val selectedCrop: CropTypeOption?
+        get() = cropOptions.find { it.id == selectedCropTypeId }
 }

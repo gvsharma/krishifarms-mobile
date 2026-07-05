@@ -52,7 +52,7 @@ import com.krishifarms.mobile.feature.dashboard.data.local.entity.DashboardSumma
         SyncConflictEntity::class,
         DashboardSummaryEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 @TypeConverters(

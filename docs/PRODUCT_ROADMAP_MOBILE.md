@@ -13,12 +13,16 @@ Phased rollout for the Android app. Aligns with [PRODUCT_ARCHITECTURE.md](PRODUC
 | `GET auth/me` on app resume | ✅ |
 | Delete action RBAC hardening (Manager, `*_DELETE`) | ✅ |
 
-## M2 — Comments + tags everywhere
+## M2 — Procurement API + comments (in progress)
 
-- Embed `CommentThread` on procurement, expense, worker, document detail screens
-- Tag chips UI (`TAG_VIEW` / `TAG_MANAGE`)
-- Offline comment draft (local-only until online)
-- Language toggle in Settings (en/te)
+| Deliverable | Status |
+|-------------|--------|
+| Procurement API aligned to Phase 2b backend (create + transitions) | ✅ |
+| Basic procurement create wizard (farmer, crop, bags, weight) | ✅ |
+| `CommentThread` on procurement detail | ✅ |
+| Tag chips UI | 📋 stub / M2 remainder |
+| Embed comments on expense, worker, document detail | 📋 |
+| Offline comment draft | 📋 |
 
 ## M3 — Bottom navigation shell
 
@@ -47,5 +51,5 @@ Phased rollout for the Android app. Aligns with [PRODUCT_ARCHITECTURE.md](PRODUC
 
 ---
 
-**Current branch:** `feature/material-comments-phase1`  
-**Next recommended:** M2 — roll comments to remaining detail screens + tags.
+**Current branch:** `feature/procurement-m2`  
+**Next recommended:** M2 remainder — tags UI + comments on expense/worker/document detail.

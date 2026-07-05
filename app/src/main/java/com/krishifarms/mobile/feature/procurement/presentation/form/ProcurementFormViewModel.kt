@@ -2,7 +2,6 @@ package com.krishifarms.mobile.feature.procurement.presentation.form
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.krishifarms.mobile.core.util.ProcurementCalculator
 import com.krishifarms.mobile.feature.procurement.domain.repository.CreateProcurementInput
 import com.krishifarms.mobile.feature.procurement.domain.repository.ProcurementRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -23,36 +22,44 @@ class ProcurementFormViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            repository.observeFarmerOptions().collect { farmers ->
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        farmers = farmers,
-                    )
-                }
-            }
+            repository.loadReferenceData().fold(
+                onSuccess = { (farmers, crops) ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            farmers = farmers,
+                            cropOptions = crops,
+                        )
+                    }
+                },
+                onFailure = { error ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = error.message,
+                        )
+                    }
+                },
+            )
         }
     }
 
     fun onFarmerSelected(farmerId: String) {
-        val farmer = _uiState.value.farmers.find { it.id == farmerId }
         _uiState.update {
             it.copy(
                 selectedFarmerId = farmerId,
-                village = farmer?.village ?: it.village,
                 validationErrors = it.validationErrors - "farmer",
             )
         }
     }
 
-    fun onCropSelected(crop: String) {
+    fun onCropSelected(cropTypeId: String) {
         _uiState.update {
-            it.copy(crop = crop, validationErrors = it.validationErrors - "crop")
+            it.copy(
+                selectedCropTypeId = cropTypeId,
+                validationErrors = it.validationErrors - "crop",
+            )
         }
-    }
-
-    fun onVillageChanged(value: String) {
-        _uiState.update { it.copy(village = value, validationErrors = it.validationErrors - "village") }
     }
 
     fun onBagsChanged(value: String) {
@@ -63,45 +70,8 @@ class ProcurementFormViewModel @Inject constructor(
 
     fun onWeightChanged(value: String) {
         if (isValidDecimal(value)) {
-            _uiState.update {
-                val next = it.copy(weight = value, validationErrors = it.validationErrors - "weight")
-                next.copy(netAmount = calculateNetAmount(next))
-            }
+            _uiState.update { it.copy(weight = value, validationErrors = it.validationErrors - "weight") }
         }
-    }
-
-    fun onMoistureChanged(value: String) {
-        if (isValidDecimal(value)) {
-            _uiState.update {
-                it.copy(moisture = value, validationErrors = it.validationErrors - "moisture")
-            }
-        }
-    }
-
-    fun onRateChanged(value: String) {
-        if (isValidDecimal(value)) {
-            _uiState.update {
-                val next = it.copy(rate = value, validationErrors = it.validationErrors - "rate")
-                next.copy(netAmount = calculateNetAmount(next))
-            }
-        }
-    }
-
-    fun onDeductionsChanged(value: String) {
-        if (isValidDecimal(value)) {
-            _uiState.update {
-                val next = it.copy(deductions = value, validationErrors = it.validationErrors - "deductions")
-                next.copy(netAmount = calculateNetAmount(next))
-            }
-        }
-    }
-
-    fun onImageSelected(path: String) {
-        _uiState.update { it.copy(localImagePath = path) }
-    }
-
-    fun onBillSelected(path: String) {
-        _uiState.update { it.copy(localBillPath = path) }
     }
 
     fun save() {
@@ -112,25 +82,26 @@ class ProcurementFormViewModel @Inject constructor(
             return
         }
 
+        val farmer = state.selectedFarmer!!
+        val crop = state.selectedCrop!!
+
         viewModelScope.launch {
             _uiState.update { it.copy(isSaving = true, errorMessage = null) }
             val result = repository.createProcurement(
                 CreateProcurementInput(
-                    farmerId = state.selectedFarmerId!!,
-                    crop = state.crop,
-                    village = state.village.trim(),
+                    farmerId = farmer.id,
+                    farmerServerId = farmer.id,
+                    cropTypeId = crop.id,
+                    cropName = crop.name,
+                    villageId = farmer.villageId,
+                    villageName = farmer.village,
                     bags = state.bags.toInt(),
                     weight = state.weight.toDouble(),
-                    moisture = state.moisture.toDoubleOrNull() ?: 0.0,
-                    rate = state.rate.toDouble(),
-                    deductions = state.deductions.toDoubleOrNull() ?: 0.0,
-                    netAmount = state.netAmount,
-                    localImagePath = state.localImagePath,
-                    localBillPath = state.localBillPath,
                 ),
             )
             result.fold(
                 onSuccess = { id ->
+                    repository.syncPending()
                     _uiState.update {
                         it.copy(isSaving = false, saveSuccess = true, savedProcurementId = id)
                     }
@@ -147,25 +118,14 @@ class ProcurementFormViewModel @Inject constructor(
     private fun validate(state: ProcurementFormUiState): Map<String, String> {
         val errors = mutableMapOf<String, String>()
         if (state.selectedFarmerId.isNullOrBlank()) errors["farmer"] = "required"
-        if (state.crop.isBlank()) errors["crop"] = "required"
-        if (state.village.isBlank()) errors["village"] = "required"
+        if (state.selectedCropTypeId.isNullOrBlank()) errors["crop"] = "required"
         if (state.bags.isBlank() || state.bags.toIntOrNull() == null || state.bags.toInt() <= 0) {
             errors["bags"] = "required"
         }
         if (state.weight.isBlank() || state.weight.toDoubleOrNull() == null || state.weight.toDouble() <= 0) {
             errors["weight"] = "required"
         }
-        if (state.rate.isBlank() || state.rate.toDoubleOrNull() == null || state.rate.toDouble() <= 0) {
-            errors["rate"] = "required"
-        }
         return errors
-    }
-
-    private fun calculateNetAmount(state: ProcurementFormUiState): Double {
-        val weight = state.weight.toDoubleOrNull() ?: 0.0
-        val rate = state.rate.toDoubleOrNull() ?: 0.0
-        val deductions = state.deductions.toDoubleOrNull() ?: 0.0
-        return ProcurementCalculator.netAmount(weight, rate, deductions)
     }
 
     private fun isValidDecimal(value: String): Boolean {

@@ -147,6 +147,10 @@
     <string name="procurement_gallery">Gallery</string>
     <string name="procurement_attachment_selected">Attachment selected</string>
     <string name="procurement_no_attachment">No attachment</string>
+    <string name="procurement_wizard_step_basic">Step 1 — Farmer, crop, bags, weight</string>
+    <string name="procurement_save_draft">Save draft</string>
+    <string name="procurement_field_ticket">Ticket</string>
+    <string name="procurement_field_status">Status</string>
     <string name="expenses_title">Expenses</string>
     <string name="expenses_subtitle">Track farm and operational expenses</string>
     <string name="collections_title">Collections</string>

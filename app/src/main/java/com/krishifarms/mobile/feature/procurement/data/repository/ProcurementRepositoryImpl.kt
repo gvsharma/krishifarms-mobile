@@ -16,14 +16,17 @@ import com.krishifarms.mobile.feature.procurement.data.mapper.toDomain
 import com.krishifarms.mobile.feature.procurement.data.mapper.toEntity
 import com.krishifarms.mobile.feature.procurement.data.remote.ProcurementApi
 import com.krishifarms.mobile.feature.procurement.data.remote.dto.CreateProcurementRequest
+import com.krishifarms.mobile.feature.procurement.domain.model.CropTypeOption
 import com.krishifarms.mobile.feature.procurement.domain.model.FarmerOption
 import com.krishifarms.mobile.feature.procurement.domain.model.Procurement
 import com.krishifarms.mobile.feature.procurement.domain.repository.CreateProcurementInput
 import com.krishifarms.mobile.feature.procurement.domain.repository.ProcurementRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -37,6 +40,8 @@ class ProcurementRepositoryImpl @Inject constructor(
     private val offlineSyncEngine: OfflineSyncEngine,
     private val json: Json,
 ) : ProcurementRepository {
+
+    private val referenceFarmers = MutableStateFlow<List<FarmerOption>>(emptyList())
 
     override fun observeProcurements(): Flow<List<Procurement>> =
         procurementDao.observeAllWithFarmer().map { list -> list.map { it.toDomain() } }
@@ -52,9 +57,40 @@ class ProcurementRepositoryImpl @Inject constructor(
             }
         }
 
-    override fun observeFarmerOptions(): Flow<List<FarmerOption>> =
-        farmerDao.observeAll().map { farmers ->
-            farmers.map { FarmerOption(id = it.id, name = it.name, village = it.village) }
+    override fun observeFarmerOptions(): Flow<List<FarmerOption>> = referenceFarmers
+
+    override suspend fun loadReferenceData(): Result<Pair<List<FarmerOption>, List<CropTypeOption>>> =
+        withContext(dispatchers.io) {
+            runCatching {
+                val farmersResult = safeApiCall { procurementApi.getFarmers() }
+                val cropsResult = safeApiCall { procurementApi.getCropTypes() }
+
+                val farmers = when (farmersResult) {
+                    is com.krishifarms.mobile.core.network.NetworkResult.Success ->
+                        farmersResult.data.data.items.map { dto ->
+                            FarmerOption(
+                                id = dto.id,
+                                name = dto.fullName,
+                                village = dto.villageName ?: "",
+                                villageId = dto.villageId,
+                            )
+                        }
+                    else -> referenceFarmers.value
+                }
+
+                val crops = when (cropsResult) {
+                    is com.krishifarms.mobile.core.network.NetworkResult.Success ->
+                        cropsResult.data.data.items
+                            .filter { it.isActive }
+                            .map { CropTypeOption(id = it.id, name = it.name) }
+                    else -> emptyList()
+                }
+
+                if (farmers.isNotEmpty()) {
+                    referenceFarmers.value = farmers
+                }
+                farmers to crops
+            }
         }
 
     override suspend fun createProcurement(input: CreateProcurementInput): Result<String> =
@@ -62,20 +98,24 @@ class ProcurementRepositoryImpl @Inject constructor(
             runCatching {
                 val localId = IdGenerator.newLocalId()
                 val now = System.currentTimeMillis()
+                val procurementDate = LocalDate.now().toString()
                 val entity = ProcurementEntity(
                     id = localId,
                     serverId = null,
+                    procurementNumber = null,
                     farmerId = input.farmerId,
-                    crop = input.crop,
-                    village = input.village,
+                    crop = input.cropName,
+                    village = input.villageName,
                     bags = input.bags,
                     weight = input.weight,
-                    moisture = input.moisture,
-                    rate = input.rate,
-                    deductions = input.deductions,
-                    netAmount = input.netAmount,
-                    localImagePath = input.localImagePath,
-                    localBillPath = input.localBillPath,
+                    moisture = 0.0,
+                    rate = 0.0,
+                    deductions = 0.0,
+                    netAmount = 0.0,
+                    status = "draft",
+                    procurementDate = procurementDate,
+                    localImagePath = null,
+                    localBillPath = null,
                     remoteImageUrl = null,
                     remoteBillUrl = null,
                     createdAt = now,
@@ -86,18 +126,13 @@ class ProcurementRepositoryImpl @Inject constructor(
                 )
                 procurementDao.upsert(entity)
 
-                val farmerServerId = farmerDao.getById(input.farmerId)?.serverId ?: input.farmerId
                 val payload = CreateProcurementRequest(
-                    localId = localId,
-                    farmerId = farmerServerId,
-                    crop = input.crop,
-                    village = input.village,
-                    bags = input.bags,
-                    weight = input.weight,
-                    moisture = input.moisture,
-                    rate = input.rate,
-                    deductions = input.deductions,
-                    netAmount = input.netAmount,
+                    farmerId = input.farmerServerId,
+                    cropTypeId = input.cropTypeId,
+                    villageId = input.villageId,
+                    procurementDate = procurementDate,
+                    bagCount = input.bags,
+                    notes = null,
                 )
 
                 offlineSyncEngine.enqueue(
@@ -120,10 +155,9 @@ class ProcurementRepositoryImpl @Inject constructor(
             when (val result = safeApiCall { procurementApi.getProcurements(page = page, pageSize = PAGE_SIZE) }) {
                 is com.krishifarms.mobile.core.network.NetworkResult.Success -> {
                     val payload = result.data.data
-                    totalPages = payload.totalPages
+                    totalPages = ((payload.total + payload.pageSize - 1) / payload.pageSize).coerceAtLeast(1)
                     payload.items.forEach { dto ->
                         val existing = procurementDao.getById(dto.id)
-                            ?: dto.id.let { procurementDao.getById("local_$it") }
                         procurementDao.upsert(dto.toEntity(existing))
                     }
                     page++

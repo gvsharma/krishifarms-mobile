@@ -64,6 +64,8 @@ data class ProcurementEntity(
     val id: String,
     @ColumnInfo(name = "server_id")
     val serverId: String? = null,
+    @ColumnInfo(name = "procurement_number")
+    val procurementNumber: String? = null,
     @ColumnInfo(name = "farmer_id")
     val farmerId: String,
     val crop: String,
@@ -75,6 +77,9 @@ data class ProcurementEntity(
     val deductions: Double,
     @ColumnInfo(name = "net_amount")
     val netAmount: Double,
+    val status: String = "draft",
+    @ColumnInfo(name = "procurement_date")
+    val procurementDate: String? = null,
     @ColumnInfo(name = "local_image_path")
     val localImagePath: String? = null,
     @ColumnInfo(name = "local_bill_path")

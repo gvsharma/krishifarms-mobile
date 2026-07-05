@@ -1,17 +1,16 @@
 package com.krishifarms.mobile.feature.procurement.data.remote
 
 import com.krishifarms.mobile.core.network.ApiResponse
-import com.krishifarms.mobile.core.network.PaginatedResponse
-import com.krishifarms.mobile.core.network.UploadResponseDto
 import com.krishifarms.mobile.feature.procurement.data.remote.dto.CreateProcurementRequest
-import com.krishifarms.mobile.feature.procurement.data.remote.dto.CreateProcurementResponse
+import com.krishifarms.mobile.feature.procurement.data.remote.dto.CropTypeListData
+import com.krishifarms.mobile.feature.procurement.data.remote.dto.FarmerListData
 import com.krishifarms.mobile.feature.procurement.data.remote.dto.ProcurementDto
-import okhttp3.MultipartBody
+import com.krishifarms.mobile.feature.procurement.data.remote.dto.ProcurementListData
+import com.krishifarms.mobile.feature.procurement.data.remote.dto.WeighmentRequest
 import retrofit2.http.Body
 import retrofit2.http.GET
-import retrofit2.http.Multipart
+import retrofit2.http.Header
 import retrofit2.http.POST
-import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -20,29 +19,54 @@ interface ProcurementApi {
     suspend fun getProcurements(
         @Query("page") page: Int,
         @Query("page_size") pageSize: Int,
-    ): ApiResponse<PaginatedResponse<ProcurementDto>>
+    ): ApiResponse<ProcurementListData>
 
     @GET("procurements/{id}")
     suspend fun getProcurementById(
         @Path("id") id: String,
+        @Query("procurement_date") procurementDate: String,
     ): ApiResponse<ProcurementDto>
 
     @POST("procurements")
     suspend fun createProcurement(
+        @Header("Idempotency-Key") idempotencyKey: String,
         @Body request: CreateProcurementRequest,
-    ): ApiResponse<CreateProcurementResponse>
+    ): ApiResponse<ProcurementDto>
 
-    @Multipart
-    @POST("procurements/{id}/image")
-    suspend fun uploadImage(
+    @POST("procurements/{id}/submit")
+    suspend fun submitProcurement(
         @Path("id") id: String,
-        @Part image: MultipartBody.Part,
-    ): ApiResponse<UploadResponseDto>
+        @Query("procurement_date") procurementDate: String,
+    ): ApiResponse<ProcurementDto>
 
-    @Multipart
-    @POST("procurements/{id}/bill")
-    suspend fun uploadBill(
+    @POST("procurements/{id}/weighment")
+    suspend fun recordWeighment(
         @Path("id") id: String,
-        @Part bill: MultipartBody.Part,
-    ): ApiResponse<UploadResponseDto>
+        @Query("procurement_date") procurementDate: String,
+        @Body request: WeighmentRequest,
+    ): ApiResponse<ProcurementDto>
+
+    @POST("procurements/{id}/apply-price")
+    suspend fun applyPrice(
+        @Path("id") id: String,
+        @Query("procurement_date") procurementDate: String,
+    ): ApiResponse<ProcurementDto>
+
+    @POST("procurements/{id}/confirm")
+    suspend fun confirmProcurement(
+        @Path("id") id: String,
+        @Query("procurement_date") procurementDate: String,
+    ): ApiResponse<ProcurementDto>
+
+    @GET("farmers")
+    suspend fun getFarmers(
+        @Query("page") page: Int = 1,
+        @Query("page_size") pageSize: Int = 100,
+    ): ApiResponse<FarmerListData>
+
+    @GET("crop-types")
+    suspend fun getCropTypes(
+        @Query("page") page: Int = 1,
+        @Query("page_size") pageSize: Int = 50,
+    ): ApiResponse<CropTypeListData>
 }

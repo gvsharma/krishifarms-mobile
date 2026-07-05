@@ -37,6 +37,7 @@ import coil.request.ImageRequest
 import com.krishifarms.mobile.R
 import com.krishifarms.mobile.core.ui.components.SyncStatusIcon
 import com.krishifarms.mobile.core.ui.components.syncStatusLabel
+import com.krishifarms.mobile.feature.comments.presentation.CommentThread
 import com.krishifarms.mobile.feature.procurement.domain.model.Procurement
 import java.io.File
 import java.text.NumberFormat
@@ -107,6 +108,10 @@ private fun ProcurementDetailContent(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        procurement.procurementNumber?.let { number ->
+            DetailField(stringResource(R.string.procurement_field_ticket), number)
+        }
+        DetailField(stringResource(R.string.procurement_field_status), procurement.status.replace('_', ' '))
         RowWithSyncStatus(
             label = stringResource(R.string.procurement_field_farmer),
             value = procurement.farmerName ?: procurement.farmerId,
@@ -134,6 +139,13 @@ private fun ProcurementDetailContent(
             title = stringResource(R.string.procurement_field_bill),
             localPath = procurement.localBillPath,
             remoteUrl = procurement.remoteBillUrl,
+        )
+
+        val commentEntityId = procurement.serverId ?: procurement.id
+        CommentThread(
+            entityType = "procurement",
+            entityId = commentEntityId,
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }
