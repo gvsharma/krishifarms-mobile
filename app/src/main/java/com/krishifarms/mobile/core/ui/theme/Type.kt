@@ -2,120 +2,49 @@ package com.krishifarms.mobile.core.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.DeviceFontFamilyName
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import com.krishifarms.mobile.R
 
-val PlusJakartaSans = FontFamily(
-    Font(R.font.plus_jakarta_sans_regular, FontWeight.Normal),
-    Font(R.font.plus_jakarta_sans_medium, FontWeight.Medium),
-    Font(R.font.plus_jakarta_sans_semibold, FontWeight.SemiBold),
-    Font(R.font.plus_jakarta_sans_bold, FontWeight.Bold),
+/**
+ * Helvetica-style stack: prefers system Helvetica / Helvetica Neue where installed,
+ * falls back to sans-serif (Roboto on Android). See docs/MATERIAL_DESIGN.md.
+ */
+val HelveticaFamily = FontFamily(
+    Font(familyName = DeviceFontFamilyName("Helvetica")),
+    Font(familyName = DeviceFontFamilyName("Helvetica Neue")),
+    Font(familyName = DeviceFontFamilyName("sans-serif")),
 )
 
-val Inter = FontFamily(
-    Font(R.font.inter_regular, FontWeight.Normal),
-    Font(R.font.inter_medium, FontWeight.Medium),
-    Font(R.font.inter_semibold, FontWeight.SemiBold),
-    Font(R.font.inter_bold, FontWeight.Bold),
+private fun helveticaStyle(
+    weight: FontWeight,
+    size: androidx.compose.ui.unit.TextUnit,
+    lineHeight: androidx.compose.ui.unit.TextUnit,
+    letterSpacing: androidx.compose.ui.unit.TextUnit = androidx.compose.ui.unit.TextUnit.Unspecified,
+) = TextStyle(
+    fontFamily = HelveticaFamily,
+    fontWeight = weight,
+    fontSize = size,
+    lineHeight = lineHeight,
+    letterSpacing = letterSpacing,
 )
 
 val Typography = Typography(
-    displayLarge = TextStyle(
-        fontFamily = PlusJakartaSans,
-        fontWeight = FontWeight.Bold,
-        fontSize = 32.sp,
-        lineHeight = 40.sp,
-        letterSpacing = (-0.5).sp,
-    ),
-    displayMedium = TextStyle(
-        fontFamily = PlusJakartaSans,
-        fontWeight = FontWeight.Bold,
-        fontSize = 28.sp,
-        lineHeight = 36.sp,
-        letterSpacing = (-0.25).sp,
-    ),
-    displaySmall = TextStyle(
-        fontFamily = PlusJakartaSans,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 24.sp,
-        lineHeight = 32.sp,
-    ),
-    headlineLarge = TextStyle(
-        fontFamily = PlusJakartaSans,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 24.sp,
-        lineHeight = 32.sp,
-    ),
-    headlineMedium = TextStyle(
-        fontFamily = PlusJakartaSans,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 20.sp,
-        lineHeight = 28.sp,
-    ),
-    headlineSmall = TextStyle(
-        fontFamily = PlusJakartaSans,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 18.sp,
-        lineHeight = 26.sp,
-    ),
-    titleLarge = TextStyle(
-        fontFamily = PlusJakartaSans,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 20.sp,
-        lineHeight = 28.sp,
-    ),
-    titleMedium = TextStyle(
-        fontFamily = PlusJakartaSans,
-        fontWeight = FontWeight.Medium,
-        fontSize = 16.sp,
-        lineHeight = 24.sp,
-    ),
-    titleSmall = TextStyle(
-        fontFamily = PlusJakartaSans,
-        fontWeight = FontWeight.Medium,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-    ),
-    bodyLarge = TextStyle(
-        fontFamily = Inter,
-        fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
-        lineHeight = 24.sp,
-    ),
-    bodyMedium = TextStyle(
-        fontFamily = Inter,
-        fontWeight = FontWeight.Normal,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-    ),
-    bodySmall = TextStyle(
-        fontFamily = Inter,
-        fontWeight = FontWeight.Normal,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
-    ),
-    labelLarge = TextStyle(
-        fontFamily = Inter,
-        fontWeight = FontWeight.Medium,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        letterSpacing = 0.1.sp,
-    ),
-    labelMedium = TextStyle(
-        fontFamily = Inter,
-        fontWeight = FontWeight.Medium,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.5.sp,
-    ),
-    labelSmall = TextStyle(
-        fontFamily = Inter,
-        fontWeight = FontWeight.Medium,
-        fontSize = 11.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.5.sp,
-    ),
+    displayLarge = helveticaStyle(FontWeight.Bold, 32.sp, 40.sp, (-0.5).sp),
+    displayMedium = helveticaStyle(FontWeight.Bold, 28.sp, 36.sp, (-0.25).sp),
+    displaySmall = helveticaStyle(FontWeight.SemiBold, 24.sp, 32.sp),
+    headlineLarge = helveticaStyle(FontWeight.SemiBold, 24.sp, 32.sp),
+    headlineMedium = helveticaStyle(FontWeight.SemiBold, 20.sp, 28.sp),
+    headlineSmall = helveticaStyle(FontWeight.SemiBold, 18.sp, 26.sp),
+    titleLarge = helveticaStyle(FontWeight.SemiBold, 20.sp, 28.sp),
+    titleMedium = helveticaStyle(FontWeight.Medium, 16.sp, 24.sp),
+    titleSmall = helveticaStyle(FontWeight.Medium, 14.sp, 20.sp),
+    bodyLarge = helveticaStyle(FontWeight.Normal, 16.sp, 24.sp),
+    bodyMedium = helveticaStyle(FontWeight.Normal, 14.sp, 20.sp),
+    bodySmall = helveticaStyle(FontWeight.Normal, 12.sp, 16.sp),
+    labelLarge = helveticaStyle(FontWeight.Medium, 14.sp, 20.sp, 0.1.sp),
+    labelMedium = helveticaStyle(FontWeight.Medium, 12.sp, 16.sp, 0.5.sp),
+    labelSmall = helveticaStyle(FontWeight.Medium, 11.sp, 16.sp, 0.5.sp),
 )

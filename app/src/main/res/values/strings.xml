@@ -79,6 +79,7 @@
     <string name="common_menu">Menu</string>
     <string name="common_save">Save</string>
     <string name="common_cancel">Cancel</string>
+    <string name="common_delete">Delete</string>
     <string name="common_search">Search</string>
     <string name="common_offline">You are offline. Changes will sync when connected.</string>
     <string name="common_sync_status_synced">Synced</string>
@@ -198,6 +199,27 @@
     <string name="documents_subtitle">Contracts, receipts, and attachments</string>
     <string name="settings_title">Settings</string>
     <string name="settings_subtitle">App preferences and language</string>
+    <string name="settings_profile_section">Profile</string>
+    <string name="settings_app_section">App</string>
+    <string name="settings_field_name">Name</string>
+    <string name="settings_field_mobile">Mobile</string>
+    <string name="settings_field_email">Email</string>
+    <string name="settings_field_role">Role</string>
+    <string name="settings_field_version">Version</string>
+    <string name="settings_field_device_id">Device ID</string>
+    <string name="settings_profile_unknown">Unknown user</string>
+    <string name="settings_role_label">Role: %1$s</string>
+    <string name="settings_sync_debug">Sync debug</string>
+    <string name="settings_sync_debug_subtitle">Review pending offline operations</string>
+    <string name="settings_open_sync_debug">Open sync center</string>
+    <string name="comments_title">Comments</string>
+    <string name="comments_empty">No comments yet. Add the first note below.</string>
+    <string name="comments_input_hint">Add a comment…</string>
+    <string name="comments_post">Post comment</string>
+    <string name="comments_posting">Posting…</string>
+    <string name="comments_load_error">Could not load comments</string>
+    <string name="comments_post_error">Failed to post comment</string>
+    <string name="comments_client_type">· %1$s</string>
     <string name="sync_title">Sync Center</string>
     <string name="sync_subtitle">Review and retry pending offline changes</string>
 

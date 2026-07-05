@@ -5,6 +5,7 @@ import com.krishifarms.mobile.core.security.rbac.Permission
 import com.krishifarms.mobile.core.security.rbac.RbacConfig
 import com.krishifarms.mobile.core.security.session.SessionSource
 import com.krishifarms.mobile.core.security.session.UserContext
+import com.krishifarms.mobile.feature.auth.data.dto.AuthMeResponse
 import com.krishifarms.mobile.feature.auth.data.dto.TokenResponse
 import com.krishifarms.mobile.feature.auth.data.dto.UserDto
 import com.krishifarms.mobile.feature.auth.domain.model.User
@@ -25,6 +26,18 @@ class SessionMapper @Inject constructor(
         val modules = response.accessibleModules.toSet()
         return UserSession(
             user = user,
+            roles = response.roles.toSet(),
+            permissions = RbacConfig.effectivePermissions(permissions, modules),
+            accessibleModules = RbacConfig.effectiveModules(permissions, modules),
+            source = source,
+        )
+    }
+
+    fun fromAuthMeResponse(response: AuthMeResponse, source: SessionSource): UserSession {
+        val permissions = Permission.fromCodes(response.permissions)
+        val modules = response.accessibleModules.toSet()
+        return UserSession(
+            user = response.user.toDomain(),
             roles = response.roles.toSet(),
             permissions = RbacConfig.effectivePermissions(permissions, modules),
             accessibleModules = RbacConfig.effectiveModules(permissions, modules),

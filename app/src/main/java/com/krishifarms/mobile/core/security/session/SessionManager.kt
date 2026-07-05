@@ -4,6 +4,7 @@ import com.krishifarms.mobile.core.data.local.entity.UserSessionEntity
 import com.krishifarms.mobile.core.database.dao.UserSessionDao
 import com.krishifarms.mobile.core.security.rbac.PermissionManager
 import com.krishifarms.mobile.core.security.rbac.RbacConfig
+import com.krishifarms.mobile.feature.auth.data.dto.AuthMeResponse
 import com.krishifarms.mobile.feature.auth.data.dto.TokenResponse
 import com.krishifarms.mobile.feature.auth.data.mapper.SessionMapper
 import com.krishifarms.mobile.feature.auth.domain.model.UserSession
@@ -24,6 +25,11 @@ class SessionManager @Inject constructor(
 
     suspend fun updateFromLogin(response: TokenResponse, source: SessionSource = SessionSource.LOGIN) {
         val userSession = sessionMapper.fromTokenResponse(response, source)
+        persistAndPublish(userSession, source)
+    }
+
+    suspend fun updateFromAuthMe(response: AuthMeResponse, source: SessionSource = SessionSource.RESUME) {
+        val userSession = sessionMapper.fromAuthMeResponse(response, source)
         persistAndPublish(userSession, source)
     }
 

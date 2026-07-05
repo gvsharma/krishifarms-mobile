@@ -25,4 +25,5 @@ interface AuthRepository {
     suspend fun refreshToken(): Result<Unit>
     suspend fun logout(): Result<Unit>
     suspend fun restoreSession(): Result<UserSession?>
+    suspend fun refreshProfile(): Result<Unit>
 }

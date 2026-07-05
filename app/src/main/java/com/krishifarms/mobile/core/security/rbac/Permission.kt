@@ -64,11 +64,25 @@ enum class Permission(val code: String) {
     TRIP_VIEW("TRIP_VIEW"),
     ASSET_VIEW("ASSET_VIEW"),
     RENTAL_VIEW("RENTAL_VIEW"),
+
+    COMMENT_VIEW("COMMENT_VIEW"),
+    COMMENT_CREATE("COMMENT_CREATE"),
+    TAG_VIEW("TAG_VIEW"),
+    TAG_MANAGE("TAG_MANAGE"),
     ;
 
     companion object {
-        fun fromCode(code: String): Permission? =
-            entries.firstOrNull { it.code.equals(code, ignoreCase = true) }
+        private val backendAliases = mapOf(
+            "comments:read" to COMMENT_VIEW,
+            "comments:create" to COMMENT_CREATE,
+            "tags:read" to TAG_VIEW,
+            "tags:manage" to TAG_MANAGE,
+        )
+
+        fun fromCode(code: String): Permission? {
+            backendAliases[code.lowercase()]?.let { return it }
+            return entries.firstOrNull { it.code.equals(code, ignoreCase = true) }
+        }
 
         fun fromCodes(codes: Collection<String>): Set<Permission> =
             codes.mapNotNull { fromCode(it) }.toSet()

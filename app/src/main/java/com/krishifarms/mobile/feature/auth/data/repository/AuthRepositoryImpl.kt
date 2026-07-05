@@ -155,6 +155,22 @@ class AuthRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun refreshProfile(): Result<Unit> {
+        if (!tokenStorage.hasValidSession()) {
+            return Result.Error("Not authenticated")
+        }
+
+        return when (val result = safeApiCall { authApi.authMe() }) {
+            is NetworkResult.Success -> {
+                val me = result.data.data
+                sessionManager.updateFromAuthMe(me, SessionSource.RESUME)
+                authPreferences.saveUser(sessionMapper.fromAuthMeResponse(me, SessionSource.RESUME).user)
+                Result.Success(Unit)
+            }
+            is NetworkResult.Error -> Result.Error(result.message)
+        }
+    }
+
     override suspend fun logout(): Result<Unit> {
         val refreshToken = tokenStorage.getRefreshToken()
         if (!refreshToken.isNullOrBlank()) {

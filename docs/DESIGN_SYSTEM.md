@@ -60,10 +60,11 @@ All tokens are defined in `Color.kt` and wired through `Theme.kt` Material 3 col
 
 | Role | Family | Weights | Source |
 |------|--------|---------|--------|
-| Display, Headline, Title | **Plus Jakarta Sans** | 400, 500, 600, 700 | [Google Fonts](https://fonts.google.com/specimen/Plus+Jakarta+Sans) |
-| Body, Label | **Inter** | 400, 500, 600, 700 | [Google Fonts](https://fonts.google.com/specimen/Inter) |
+| All M3 roles | **Helvetica** stack | 400–700 | System `DeviceFontFamilyName` — see [MATERIAL_DESIGN.md](MATERIAL_DESIGN.md) |
 
-Font files live in `app/src/main/res/font/`. License: **SIL Open Font License 1.1** — see `assets/fonts/OFL.txt`.
+Fallback order: Helvetica → Helvetica Neue → sans-serif (Roboto on Android). No bundled `.ttf` (licensing).
+
+Legacy Plus Jakarta Sans / Inter files remain in `res/font/` but are unused after M1.
 
 ### Type scale
 

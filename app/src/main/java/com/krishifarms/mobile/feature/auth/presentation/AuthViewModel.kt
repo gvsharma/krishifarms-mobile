@@ -178,6 +178,13 @@ class AuthViewModel @Inject constructor(
         }
     }
 
+    fun refreshProfileOnResume() {
+        if (_sessionState.value != SessionState.Authenticated) return
+        viewModelScope.launch {
+            authRepository.refreshProfile()
+        }
+    }
+
     private fun restoreSession() {
         viewModelScope.launch {
             _sessionState.value = SessionState.Loading

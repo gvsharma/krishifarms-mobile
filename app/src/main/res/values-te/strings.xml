@@ -79,6 +79,7 @@
     <string name="common_menu">మెనూ</string>
     <string name="common_save">సేవ్</string>
     <string name="common_cancel">రద్దు</string>
+    <string name="common_delete">తొలగించు</string>
     <string name="common_search">వెతకండి</string>
     <string name="common_offline">మీరు ఆఫ్‌లైన్‌లో ఉన్నారు. కనెక్ట్ అయినప్పుడు మార్పులు సమకాలీకరించబడతాయి.</string>
     <string name="common_sync_status_synced">సమకాలీకరించబడింది</string>
@@ -191,6 +192,27 @@
     <string name="documents_subtitle">ఒప్పందాలు, రసీదులు మరియు అటాచ్‌మెంట్‌లు</string>
     <string name="settings_title">సెట్టింగ్‌లు</string>
     <string name="settings_subtitle">యాప్ ప్రాధాన్యతలు మరియు భాష</string>
+    <string name="settings_profile_section">ప్రొఫైల్</string>
+    <string name="settings_app_section">యాప్</string>
+    <string name="settings_field_name">పేరు</string>
+    <string name="settings_field_mobile">మొబైల్</string>
+    <string name="settings_field_email">ఇమెయిల్</string>
+    <string name="settings_field_role">పాత్ర</string>
+    <string name="settings_field_version">వెర్షన్</string>
+    <string name="settings_field_device_id">డివైస్ ID</string>
+    <string name="settings_profile_unknown">తెలియని వినియోగదారు</string>
+    <string name="settings_role_label">పాత్ర: %1$s</string>
+    <string name="settings_sync_debug">సమకాలీకరణ డీబగ్</string>
+    <string name="settings_sync_debug_subtitle">పెండింగ్ ఆఫ్‌లైన్ ఆపరేషన్‌లను సమీక్షించండి</string>
+    <string name="settings_open_sync_debug">సమకాలీకరణ కేంద్రాన్ని తెరవండి</string>
+    <string name="comments_title">వ్యాఖ్యలు</string>
+    <string name="comments_empty">ఇంకా వ్యాఖ్యలు లేవు. క్రింద మొదటి నోట్ జోడించండి.</string>
+    <string name="comments_input_hint">వ్యాఖ్య జోడించండి…</string>
+    <string name="comments_post">వ్యాఖ్య పోస్ట్ చేయండి</string>
+    <string name="comments_posting">పోస్ట్ అవుతోంది…</string>
+    <string name="comments_load_error">వ్యాఖ్యలను లోడ్ చేయలేకపోయాము</string>
+    <string name="comments_post_error">వ్యాఖ్య పోస్ట్ చేయడంలో విఫలమైంది</string>
+    <string name="comments_client_type">· %1$s</string>
     <string name="sync_title">సమకాలీకరణ కేంద్రం</string>
     <string name="sync_subtitle">పెండింగ్ ఆఫ్‌లైన్ మార్పులను సమీక్షించి మళ్లీ ప్రయత్నించండి</string>
 

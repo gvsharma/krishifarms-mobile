@@ -47,7 +47,7 @@ Read these files **in order** before implementing or refactoring:
 | 4 | Layer architecture reference | `docs/ARCHITECTURE.md` |
 | 5 | Sync engine reference | `docs/SYNC_ENGINE.md` |
 | 6 | **RBAC implementation plan** | `docs/RBAC_IMPLEMENTATION_PLAN.md` |
-| 7 | Design system (colors, type, components) | `docs/DESIGN_SYSTEM.md`, `core/ui/theme/` |
+| 7 | Design system (colors, type, components) | `docs/DESIGN_SYSTEM.md`, `docs/MATERIAL_DESIGN.md`, `core/ui/theme/` |
 | 8 | Navigation & stubs | `core/navigation/MainNavGraph.kt`, `Routes.kt` |
 | 9 | Database schema | `core/database/KrishiFarmsDatabase.kt`, `entity/Entities.kt`, `dao/Daos.kt` |
 | 10 | Sync registration | `core/sync/SyncEngine.kt`, `core/sync/di/SyncModule.kt`, `core/sync/handler/` |
@@ -80,7 +80,7 @@ Then grep for the feature route in `MainNavGraph.kt` to see if it is wired or st
 |---------|-------------|
 | `core/common` | `Result`, `SyncStatus`, `Resource`, `IdGenerator`, `NetworkMonitor`, dispatchers |
 | `core/di` | Hilt: `AppModule`, `NetworkModule`, `DatabaseModule`, `RepositoryModule` |
-| `core/network` | Retrofit services, DTOs, interceptors, `safeApiCall`, token refresh |
+| `core/network` | Retrofit services, DTOs, interceptors (`DeviceHeadersInterceptor`, auth), `safeApiCall`, token refresh |
 | `core/database` | `KrishiFarmsDatabase`, entities, DAOs, type converters, `SyncMetadata` |
 | `core/data` | Shared repository impls (e.g. `SyncRepositoryImpl`) |
 | `core/domain` | Shared domain models and repository interfaces |
@@ -102,6 +102,8 @@ Then grep for the feature route in `MainNavGraph.kt` to see if it is wired or st
 | `feature/expense` | Expense list, detail, form, bill picker, `ExpenseSyncHandler` |
 | `feature/worker` | Workers, work orders, attendance, `WorkerSyncHandler` |
 | `feature/document` | Document list, CameraX capture, upload, preview, `DocumentSyncHandler` |
+| `feature/comments` | Universal comment thread — `CommentApi`, `CommentThread`, Farmer detail embed (M1) |
+| `feature/settings` | Settings shell — profile, role, logout, sync debug link (M1) |
 
 Each feature follows: `data/` → `domain/` → `presentation/` → `di/` → `navigation/` (when wired).
 
@@ -121,7 +123,9 @@ Status reflects **code completeness** and **navigation wiring** in `MainNavGraph
 | **Expense** | ✅ | ✅ | 2–3 | List, detail, form + `ExpenseSyncHandler`; approval flow Phase 3 |
 | **Document** | ✅ | ✅ | 1 | List, CameraX capture, upload, preview |
 | **Sync engine** | ✅ | — | 1–3 | Queue, handlers, WorkManager — see [SYNC_ENGINE.md](SYNC_ENGINE.md); pull sync Phase 3 |
-| **Design system** | 🔶 | — | 1 | Canopia-inspired theme + `KfCard`; see [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md); full `Kf*` catalog in [PRODUCT_ARCHITECTURE.md §4](PRODUCT_ARCHITECTURE.md#4-design-system) |
+| **Design system** | 🔶 | — | 1 | Canopia M3 theme + Helvetica stack; see [MATERIAL_DESIGN.md](MATERIAL_DESIGN.md), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) |
+| **Comments** | ✅ | embed | M1 | `CommentThread` on farmer detail; online-only — see [modules/COMMENTS.md](modules/COMMENTS.md) |
+| **Device headers** | ✅ | — | M1 | `DeviceHeadersInterceptor` — `X-Device-Id`, `X-Client-Type: mobile` |
 | **Bottom navigation** | ❌ | — | 1 | Drawer shell today; target 5-tab nav |
 | **Global search** | ❌ | — | 2 | Per-list filter only today |
 | **Farms** | 🔶 | stub | 1 | Room entity exists; UI is `FeatureStubScreen` |
@@ -130,8 +134,8 @@ Status reflects **code completeness** and **navigation wiring** in `MainNavGraph
 | **Payments** | 🔶 | stub | 3 | Room entity exists; UI stub |
 | **Vehicles / Trips** | ❌ | stub | 4 | Combined fleet hub |
 | **Assets / Rentals** | ❌ | stub | 4 | |
-| **Settings** | ❌ | stub | 1 | Profile, language, sync status, biometric toggle |
-| **Sync status UI** | 🔶 | stub | 1 | `SyncStatusIndicator` + `SyncDebugScreen` exist; wire `Routes.SYNC` |
+| **Settings** | ✅ | ✅ | 1 | Profile, role, logout, sync debug link — `SettingsScreen` |
+| **Sync status UI** | ✅ | ✅ | 1 | `SyncDebugScreen` at `Routes.SYNC` |
 | **Biometric auth** | ❌ | — | 2 | Not started |
 | **FCM / Push** | ❌ | — | 4 | Deep link infra planned |
 | **Multi-module Gradle** | ❌ | — | 4 | Single `:app` today |
@@ -314,7 +318,13 @@ No CI workflows (`.github/workflows`) are configured yet.
 | Document | Purpose |
 |----------|---------|
 | [README.md](../README.md) | Human-readable overview, tech stack, build instructions |
-| [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | **Design tokens:** Canopia-inspired colors, typography, shapes, `KfCard`, font attribution |
+| [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | **Design tokens:** Canopia-inspired colors, typography, shapes, `KfCard` |
+| [MATERIAL_DESIGN.md](MATERIAL_DESIGN.md) | **M3 + Helvetica** on Android |
+| [PRODUCT_ROADMAP_MOBILE.md](PRODUCT_ROADMAP_MOBILE.md) | Phased M1–M6 mobile rollout |
+| [modules/COMMENTS.md](modules/COMMENTS.md) | Universal comments integration guide |
+| [MATERIAL_DESIGN.md](MATERIAL_DESIGN.md) | **M3 theme:** Helvetica stack, device headers, M1 component patterns |
+| [PRODUCT_ROADMAP_MOBILE.md](PRODUCT_ROADMAP_MOBILE.md) | **Mobile phases:** M0–M4 rollout plan |
+| [modules/COMMENTS.md](modules/COMMENTS.md) | Comments API, `CommentThread`, RBAC, embedding pattern |
 | [PRODUCT_ARCHITECTURE.md](PRODUCT_ARCHITECTURE.md) | **Product spec:** multi-module layout, design system, bottom nav, roles, wireframes, phased rollout, migration |
 | [RBAC_IMPLEMENTATION_PLAN.md](RBAC_IMPLEMENTATION_PLAN.md) | **RBAC rollout:** permission-driven UI, session model, navigation guards, migration phases |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Layer reference: Clean Architecture, Room schema, security, sync protocol |
@@ -330,11 +340,12 @@ No CI workflows (`.github/workflows`) are configured yet.
 | Login field | App sends `mobile` in `LoginRequest` — backend accepts `mobile` (maps to `user.phone`) or `email` |
 | RBAC | Login/refresh return `roles`, `permissions`, `accessibleModules`; debug uses `RBAC_STRICT_MODE=false` legacy fallback |
 | Sync debug route | Wire `SyncDebugScreen` at `Routes.SYNC` (currently `FeatureStubScreen`) |
-| Settings | Stub only; needs profile, language, sync status |
+| Settings | Implemented — profile, device ID, logout; language/sync toggles planned M2 |
+| Comments | Online-only on farmer detail; offline cache planned M3 |
 | Multi-module Gradle split | Commented in `settings.gradle.kts`; not executed |
 | CI | No GitHub Actions; Android SDK not in CI |
 | ARCHITECTURE.md package name | Target doc uses `com.krishifarms.crm`; code uses `com.krishifarms.mobile` |
 
 ---
 
-*Last verified against branch `main`. Update this file when module status or repo structure changes.*
+*Last verified against branch `feature/material-comments-phase1`. Update this file when module status or repo structure changes.*

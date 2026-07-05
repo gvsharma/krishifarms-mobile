@@ -7,6 +7,7 @@ enum class SessionSource {
     LOGIN,
     REFRESH,
     RESTORE,
+    RESUME,
 }
 
 data class UserContext(
