@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "663785509758",
+    "project_id": "krishifarms-prod",
+    "storage_bucket": "krishifarms-prod.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:663785509758:android:ba92cf180117d0a505992f",
+        "android_client_info": {
+          "package_name": "com.krishifarms.mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCKcqpF1BfxydE0WsuSv3mNkz84s7vrC00"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
