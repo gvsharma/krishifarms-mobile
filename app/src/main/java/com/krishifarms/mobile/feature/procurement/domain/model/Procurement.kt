@@ -5,6 +5,7 @@ import com.krishifarms.mobile.core.common.SyncStatus
 data class Procurement(
     val id: String,
     val serverId: String?,
+    val procurementNumber: String?,
     val farmerId: String,
     val farmerName: String?,
     val farmerVillage: String?,
@@ -16,6 +17,8 @@ data class Procurement(
     val rate: Double,
     val deductions: Double,
     val netAmount: Double,
+    val status: String,
+    val procurementDate: String?,
     val localImagePath: String?,
     val localBillPath: String?,
     val remoteImageUrl: String?,
@@ -28,4 +31,10 @@ data class FarmerOption(
     val id: String,
     val name: String,
     val village: String,
+    val villageId: String,
+)
+
+data class CropTypeOption(
+    val id: String,
+    val name: String,
 )

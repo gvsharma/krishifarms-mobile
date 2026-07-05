@@ -18,6 +18,7 @@ fun ProcurementEntity.toDomain(
 ): Procurement = Procurement(
     id = id,
     serverId = serverId,
+    procurementNumber = procurementNumber,
     farmerId = farmerId,
     farmerName = farmerName,
     farmerVillage = farmerVillage,
@@ -29,6 +30,8 @@ fun ProcurementEntity.toDomain(
     rate = rate,
     deductions = deductions,
     netAmount = netAmount,
+    status = status,
+    procurementDate = procurementDate,
     localImagePath = localImagePath,
     localBillPath = localBillPath,
     remoteImageUrl = remoteImageUrl,
@@ -37,26 +40,32 @@ fun ProcurementEntity.toDomain(
     createdAt = createdAt,
 )
 
-fun ProcurementDto.toEntity(existing: ProcurementEntity? = null): ProcurementEntity = ProcurementEntity(
-    id = existing?.id ?: id,
-    serverId = id,
-    farmerId = farmerId,
-    crop = crop,
-    village = village,
-    bags = bags,
-    weight = weight,
-    moisture = moisture,
-    rate = rate,
-    deductions = deductions,
-    netAmount = netAmount,
-    localImagePath = existing?.localImagePath,
-    localBillPath = existing?.localBillPath,
-    remoteImageUrl = imageUrl ?: existing?.remoteImageUrl,
-    remoteBillUrl = billUrl ?: existing?.remoteBillUrl,
-    createdAt = createdAt,
-    sync = SyncMetadata(
-        syncStatus = SyncStatus.SYNCED,
-        lastSyncedAt = System.currentTimeMillis(),
-        localUpdatedAt = existing?.sync?.localUpdatedAt ?: createdAt,
-    ),
-)
+fun ProcurementDto.toEntity(existing: ProcurementEntity? = null): ProcurementEntity {
+    val createdAtMillis = existing?.createdAt ?: System.currentTimeMillis()
+    return ProcurementEntity(
+        id = existing?.id ?: id,
+        serverId = id,
+        procurementNumber = procurementNumber,
+        farmerId = farmerId,
+        crop = cropTypeName ?: cropTypeId,
+        village = villageName ?: villageId,
+        bags = bagCount,
+        weight = netWeightKg,
+        moisture = moisturePct ?: 0.0,
+        rate = ratePerQuintal,
+        deductions = deductionAmount,
+        netAmount = netAmount,
+        status = status,
+        procurementDate = procurementDate,
+        localImagePath = existing?.localImagePath,
+        localBillPath = existing?.localBillPath,
+        remoteImageUrl = existing?.remoteImageUrl,
+        remoteBillUrl = existing?.remoteBillUrl,
+        createdAt = createdAtMillis,
+        sync = SyncMetadata(
+            syncStatus = SyncStatus.SYNCED,
+            lastSyncedAt = System.currentTimeMillis(),
+            localUpdatedAt = existing?.sync?.localUpdatedAt ?: createdAtMillis,
+        ),
+    )
+}
