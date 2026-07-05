@@ -1,6 +1,9 @@
 package com.krishifarms.mobile.feature.auth.presentation.login
 
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,22 +11,22 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.outlined.Agriculture
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -31,24 +34,19 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.krishifarms.mobile.R
-import com.krishifarms.mobile.core.common.Constants
+import com.krishifarms.mobile.core.ui.components.KfCard
 import com.krishifarms.mobile.feature.auth.presentation.AuthViewModel
 import com.krishifarms.mobile.feature.auth.presentation.LoginUiState
 
@@ -60,7 +58,7 @@ fun LoginScreen(
     val loginUiState by viewModel.loginUiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val focusManager = LocalFocusManager.current
-    var passwordVisible by rememberSaveable { mutableStateOf(false) }
+    val activity = LocalContext.current as ComponentActivity
 
     LaunchedEffect(loginUiState) {
         val form = loginUiState as? LoginUiState.Form ?: return@LaunchedEffect
@@ -71,6 +69,7 @@ fun LoginScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         when (val state = loginUiState) {
@@ -78,6 +77,7 @@ fun LoginScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.background)
                         .padding(innerPadding)
                         .imePadding()
                         .verticalScroll(rememberScrollState())
@@ -85,28 +85,10 @@ fun LoginScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.displayLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        textAlign = TextAlign.Center,
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(R.string.login_subtitle),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
+                    LoginHeader()
                     Spacer(modifier = Modifier.height(32.dp))
 
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                        ),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                    ) {
+                    KfCard(modifier = Modifier.fillMaxWidth()) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -114,107 +96,125 @@ fun LoginScreen(
                             verticalArrangement = Arrangement.spacedBy(16.dp),
                         ) {
                             Text(
-                                text = stringResource(R.string.login_title),
+                                text = when (state.step) {
+                                    LoginStep.MOBILE -> stringResource(R.string.login_title)
+                                    LoginStep.OTP -> stringResource(R.string.otp_title)
+                                },
                                 style = MaterialTheme.typography.titleLarge,
                             )
 
-                            OutlinedTextField(
-                                value = state.mobile,
-                                onValueChange = viewModel::onMobileChanged,
-                                modifier = Modifier.fillMaxWidth(),
-                                label = { Text(stringResource(R.string.mobile_number_label)) },
-                                placeholder = { Text(stringResource(R.string.mobile_number_hint)) },
-                                supportingText = state.mobileError?.let { error ->
-                                    { Text(stringResource(error.messageRes)) }
-                                },
-                                isError = state.mobileError != null,
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(
-                                    keyboardType = KeyboardType.Phone,
-                                    imeAction = ImeAction.Next,
-                                ),
-                                keyboardActions = KeyboardActions(
-                                    onNext = { focusManager.moveFocus(FocusDirection.Down) },
-                                ),
+                            if (state.step == LoginStep.OTP) {
+                                Text(
+                                    text = stringResource(R.string.otp_subtitle, state.mobile),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+
+                            val textFieldColors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                                focusedLabelColor = MaterialTheme.colorScheme.primary,
                             )
 
-                            OutlinedTextField(
-                                value = state.password,
-                                onValueChange = viewModel::onPasswordChanged,
-                                modifier = Modifier.fillMaxWidth(),
-                                label = { Text(stringResource(R.string.password_label)) },
-                                placeholder = { Text(stringResource(R.string.password_hint)) },
-                                supportingText = state.passwordError?.let { error ->
-                                    {
-                                        Text(
-                                            if (error == AuthValidationError.PASSWORD_TOO_SHORT) {
-                                                stringResource(
-                                                    R.string.error_password_too_short,
-                                                    Constants.MIN_PASSWORD_LENGTH,
-                                                )
-                                            } else {
-                                                stringResource(error.messageRes)
+                            when (state.step) {
+                                LoginStep.MOBILE -> {
+                                    OutlinedTextField(
+                                        value = state.mobile,
+                                        onValueChange = viewModel::onMobileChanged,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        label = { Text(stringResource(R.string.mobile_number_label)) },
+                                        placeholder = { Text(stringResource(R.string.mobile_number_hint)) },
+                                        supportingText = state.mobileError?.let { error ->
+                                            { Text(stringResource(error.messageRes)) }
+                                        },
+                                        isError = state.mobileError != null,
+                                        singleLine = true,
+                                        shape = MaterialTheme.shapes.small,
+                                        colors = textFieldColors,
+                                        keyboardOptions = KeyboardOptions(
+                                            keyboardType = KeyboardType.Phone,
+                                            imeAction = ImeAction.Done,
+                                        ),
+                                        keyboardActions = KeyboardActions(
+                                            onDone = {
+                                                focusManager.clearFocus()
+                                                if (!state.isSubmitting) viewModel.sendOtp(activity)
                                             },
-                                        )
-                                    }
-                                },
-                                isError = state.passwordError != null,
-                                singleLine = true,
-                                visualTransformation = if (passwordVisible) {
-                                    VisualTransformation.None
-                                } else {
-                                    PasswordVisualTransformation()
-                                },
-                                trailingIcon = {
-                                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                                        Icon(
-                                            imageVector = if (passwordVisible) {
-                                                Icons.Default.VisibilityOff
-                                            } else {
-                                                Icons.Default.Visibility
-                                            },
-                                            contentDescription = stringResource(
-                                                if (passwordVisible) {
-                                                    R.string.hide_password
-                                                } else {
-                                                    R.string.show_password
-                                                },
-                                            ),
-                                        )
-                                    }
-                                },
-                                keyboardOptions = KeyboardOptions(
-                                    keyboardType = KeyboardType.Password,
-                                    imeAction = ImeAction.Done,
-                                ),
-                                keyboardActions = KeyboardActions(
-                                    onDone = {
-                                        focusManager.clearFocus()
-                                        if (!state.isSubmitting) viewModel.login()
-                                    },
-                                ),
-                            )
-
-                            RememberMeRow(
-                                checked = state.rememberLogin,
-                                onCheckedChange = viewModel::onRememberLoginChanged,
-                            )
-
-                            Button(
-                                onClick = viewModel::login,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(52.dp),
-                                enabled = !state.isSubmitting,
-                            ) {
-                                if (state.isSubmitting) {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier.height(24.dp),
-                                        strokeWidth = 2.dp,
-                                        color = MaterialTheme.colorScheme.onPrimary,
+                                        ),
                                     )
-                                } else {
-                                    Text(text = stringResource(R.string.login_button))
+
+                                    RememberMeRow(
+                                        checked = state.rememberLogin,
+                                        onCheckedChange = viewModel::onRememberLoginChanged,
+                                    )
+
+                                    Button(
+                                        onClick = { viewModel.sendOtp(activity) },
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(52.dp),
+                                        enabled = !state.isSubmitting,
+                                        shape = MaterialTheme.shapes.medium,
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = MaterialTheme.colorScheme.primary,
+                                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                                        ),
+                                    ) {
+                                        SubmitLabel(
+                                            isSubmitting = state.isSubmitting,
+                                            label = stringResource(R.string.send_otp_button),
+                                        )
+                                    }
+                                }
+
+                                LoginStep.OTP -> {
+                                    OutlinedTextField(
+                                        value = state.otp,
+                                        onValueChange = viewModel::onOtpChanged,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        label = { Text(stringResource(R.string.otp_label)) },
+                                        placeholder = { Text(stringResource(R.string.otp_hint)) },
+                                        supportingText = state.otpError?.let { error ->
+                                            { Text(stringResource(error.messageRes)) }
+                                        },
+                                        isError = state.otpError != null,
+                                        singleLine = true,
+                                        shape = MaterialTheme.shapes.small,
+                                        colors = textFieldColors,
+                                        keyboardOptions = KeyboardOptions(
+                                            keyboardType = KeyboardType.NumberPassword,
+                                            imeAction = ImeAction.Done,
+                                        ),
+                                        keyboardActions = KeyboardActions(
+                                            onDone = {
+                                                focusManager.clearFocus()
+                                                if (!state.isSubmitting) viewModel.verifyOtpAndLogin()
+                                            },
+                                        ),
+                                    )
+
+                                    Button(
+                                        onClick = viewModel::verifyOtpAndLogin,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(52.dp),
+                                        enabled = !state.isSubmitting,
+                                        shape = MaterialTheme.shapes.medium,
+                                    ) {
+                                        SubmitLabel(
+                                            isSubmitting = state.isSubmitting,
+                                            label = stringResource(R.string.verify_otp_button),
+                                        )
+                                    }
+
+                                    OutlinedButton(
+                                        onClick = viewModel::backToMobileStep,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        enabled = !state.isSubmitting,
+                                    ) {
+                                        Text(stringResource(R.string.change_mobile_button))
+                                    }
                                 }
                             }
                         }
@@ -228,6 +228,53 @@ fun LoginScreen(
 }
 
 @Composable
+private fun LoginHeader() {
+    Box(
+        modifier = Modifier
+            .size(72.dp)
+            .background(
+                color = MaterialTheme.colorScheme.primaryContainer,
+                shape = MaterialTheme.shapes.large,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.Agriculture,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(40.dp),
+        )
+    }
+    Spacer(modifier = Modifier.height(16.dp))
+    Text(
+        text = stringResource(R.string.app_name),
+        style = MaterialTheme.typography.displaySmall,
+        color = MaterialTheme.colorScheme.primary,
+        textAlign = TextAlign.Center,
+    )
+    Spacer(modifier = Modifier.height(8.dp))
+    Text(
+        text = stringResource(R.string.login_subtitle),
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+    )
+}
+
+@Composable
+private fun SubmitLabel(isSubmitting: Boolean, label: String) {
+    if (isSubmitting) {
+        CircularProgressIndicator(
+            modifier = Modifier.height(24.dp),
+            strokeWidth = 2.dp,
+            color = MaterialTheme.colorScheme.onPrimary,
+        )
+    } else {
+        Text(label, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+@Composable
 private fun RememberMeRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
@@ -237,10 +284,7 @@ private fun RememberMeRow(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Checkbox(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-        )
+        Checkbox(checked = checked, onCheckedChange = onCheckedChange)
         Text(
             text = stringResource(R.string.remember_login),
             style = MaterialTheme.typography.bodyMedium,
