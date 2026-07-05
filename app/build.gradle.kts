@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -24,7 +25,7 @@ android {
             useSupportLibrary = true
         }
 
-        buildConfigField("String", "API_BASE_URL", "\"https://api.krishifarms.com/api/v1/\"")
+        buildConfigField("String", "API_BASE_URL", "\"https://krishifarms-backend.vercel.app/api/v1/\"")
         buildConfigField("boolean", "RBAC_STRICT_MODE", "true")
 
         ksp {
@@ -35,7 +36,7 @@ android {
     buildTypes {
         debug {
             isMinifyEnabled = false
-            buildConfigField("String", "API_BASE_URL", "\"https://api-staging.krishifarms.com/api/v1/\"")
+            buildConfigField("String", "API_BASE_URL", "\"https://krishifarms-backend.vercel.app/api/v1/\"")
             buildConfigField("boolean", "RBAC_STRICT_MODE", "false")
         }
         release {
@@ -113,6 +114,9 @@ dependencies {
     implementation(libs.androidx.camera.camera2)
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
+
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

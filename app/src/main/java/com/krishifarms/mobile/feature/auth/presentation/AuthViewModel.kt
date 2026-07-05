@@ -1,12 +1,15 @@
 package com.krishifarms.mobile.feature.auth.presentation
 
+import android.app.Activity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.krishifarms.mobile.core.common.Constants
 import com.krishifarms.mobile.core.common.Result
 import com.krishifarms.mobile.core.security.session.SessionManager
+import com.krishifarms.mobile.feature.auth.data.firebase.PhoneVerificationResult
 import com.krishifarms.mobile.feature.auth.domain.repository.AuthRepository
 import com.krishifarms.mobile.feature.auth.presentation.login.AuthValidationError
+import com.krishifarms.mobile.feature.auth.presentation.login.LoginStep
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -24,10 +27,12 @@ sealed interface SessionState {
 sealed interface LoginUiState {
     data class Form(
         val mobile: String = "",
-        val password: String = "",
+        val otp: String = "",
+        val step: LoginStep = LoginStep.MOBILE,
+        val verificationId: String? = null,
         val rememberLogin: Boolean = false,
         val mobileError: AuthValidationError? = null,
-        val passwordError: AuthValidationError? = null,
+        val otpError: AuthValidationError? = null,
         val isSubmitting: Boolean = false,
         val errorMessage: String? = null,
     ) : LoginUiState
@@ -61,11 +66,11 @@ class AuthViewModel @Inject constructor(
         }
     }
 
-    fun onPasswordChanged(password: String) {
+    fun onOtpChanged(otp: String) {
         updateForm {
             copy(
-                password = password,
-                passwordError = null,
+                otp = otp.filter { it.isDigit() }.take(Constants.OTP_LENGTH),
+                otpError = null,
                 errorMessage = null,
             )
         }
@@ -75,18 +80,59 @@ class AuthViewModel @Inject constructor(
         updateForm { copy(rememberLogin = rememberLogin) }
     }
 
-    fun login() {
+    fun sendOtp(activity: Activity) {
         val form = currentForm() ?: return
         val mobileError = validateMobile(form.mobile)
-        val passwordError = validatePassword(form.password)
+        if (mobileError != null) {
+            updateForm { copy(mobileError = mobileError) }
+            return
+        }
 
-        if (mobileError != null || passwordError != null) {
-            updateForm {
-                copy(
-                    mobileError = mobileError,
-                    passwordError = passwordError,
-                )
+        viewModelScope.launch {
+            updateForm { copy(isSubmitting = true, errorMessage = null) }
+
+            when (val result = authRepository.sendPhoneOtp(activity, form.mobile)) {
+                is Result.Success -> {
+                    when (val verification = result.data) {
+                        is PhoneVerificationResult.CodeSent -> {
+                            updateForm {
+                                copy(
+                                    step = LoginStep.OTP,
+                                    verificationId = verification.verificationId,
+                                    isSubmitting = false,
+                                    otp = "",
+                                )
+                            }
+                        }
+
+                        is PhoneVerificationResult.AutoVerified -> {
+                            completeFirebaseExchange(verification.firebaseIdToken, form.rememberLogin)
+                        }
+                    }
+                }
+
+                is Result.Error -> {
+                    updateForm {
+                        copy(isSubmitting = false, errorMessage = result.message)
+                    }
+                }
+
+                is Result.Loading -> Unit
             }
+        }
+    }
+
+    fun verifyOtpAndLogin() {
+        val form = currentForm() ?: return
+        val otpError = validateOtp(form.otp)
+        val verificationId = form.verificationId
+
+        if (otpError != null) {
+            updateForm { copy(otpError = otpError) }
+            return
+        }
+        if (verificationId.isNullOrBlank()) {
+            updateForm { copy(errorMessage = "Verification expired. Request OTP again.") }
             return
         }
 
@@ -94,28 +140,32 @@ class AuthViewModel @Inject constructor(
             updateForm { copy(isSubmitting = true, errorMessage = null) }
 
             when (
-                val result = authRepository.login(
-                    mobile = form.mobile,
-                    password = form.password,
+                val result = authRepository.completeFirebaseOtpLogin(
+                    verificationId = verificationId,
+                    otp = form.otp,
                     rememberLogin = form.rememberLogin,
                 )
             ) {
-                is Result.Success -> {
-                    _loginUiState.value = LoginUiState.Success
-                    _sessionState.value = SessionState.Authenticated
-                }
-
+                is Result.Success -> onLoginSuccess()
                 is Result.Error -> {
                     updateForm {
-                        copy(
-                            isSubmitting = false,
-                            errorMessage = result.message,
-                        )
+                        copy(isSubmitting = false, errorMessage = result.message)
                     }
                 }
-
                 is Result.Loading -> Unit
             }
+        }
+    }
+
+    fun backToMobileStep() {
+        updateForm {
+            copy(
+                step = LoginStep.MOBILE,
+                otp = "",
+                verificationId = null,
+                otpError = null,
+                errorMessage = null,
+            )
         }
     }
 
@@ -150,6 +200,23 @@ class AuthViewModel @Inject constructor(
         }
     }
 
+    private suspend fun completeFirebaseExchange(firebaseIdToken: String, rememberLogin: Boolean) {
+        when (val result = authRepository.exchangeFirebaseLogin(firebaseIdToken, rememberLogin)) {
+            is Result.Success -> onLoginSuccess()
+            is Result.Error -> {
+                updateForm {
+                    copy(isSubmitting = false, errorMessage = result.message)
+                }
+            }
+            is Result.Loading -> Unit
+        }
+    }
+
+    private fun onLoginSuccess() {
+        _loginUiState.value = LoginUiState.Success
+        _sessionState.value = SessionState.Authenticated
+    }
+
     private fun validateMobile(mobile: String): AuthValidationError? {
         return when {
             mobile.isBlank() -> AuthValidationError.MOBILE_REQUIRED
@@ -160,10 +227,10 @@ class AuthViewModel @Inject constructor(
         }
     }
 
-    private fun validatePassword(password: String): AuthValidationError? {
+    private fun validateOtp(otp: String): AuthValidationError? {
         return when {
-            password.isBlank() -> AuthValidationError.PASSWORD_REQUIRED
-            password.length < Constants.MIN_PASSWORD_LENGTH -> AuthValidationError.PASSWORD_TOO_SHORT
+            otp.isBlank() -> AuthValidationError.OTP_REQUIRED
+            otp.length != Constants.OTP_LENGTH -> AuthValidationError.OTP_INVALID
             else -> null
         }
     }

@@ -17,8 +17,8 @@ Internal Android CRM for KrishiFarms field and office operations — farmer mana
 | **Branch** | `initial-commit` |
 | **Gradle module** | `:app` (single-module monolith; multi-module split planned) |
 | **Min / Target SDK** | 26 / 35 |
-| **API base (debug)** | `https://api-staging.krishifarms.com/api/v1/` |
-| **API base (release)** | `https://api.krishifarms.com/api/v1/` |
+| **API base (debug/release)** | `https://krishifarms-backend.vercel.app/api/v1/` |
+| **Auth** | Firebase Phone OTP → `POST /auth/firebase-login` → CRM JWT |
 
 ---
 
@@ -60,7 +60,7 @@ Designed for 3–10 users initially, scaling to 100+ without architectural rewor
 | Property | Detail |
 |----------|--------|
 | Framework | **FastAPI** |
-| Auth | **JWT** — `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout` |
+| Auth | **Firebase Phone OTP** + CRM JWT — `POST /auth/firebase-login`, `/auth/refresh`, `/auth/logout`, `GET /auth/me` |
 | API prefix | **`/api/v1/`** (configured via `BuildConfig.API_BASE_URL`) |
 | Sync | `POST /sync/push`, `GET /sync/pull` (see sync engine docs) |
 | Media | `POST /media/upload` (multipart) |
