@@ -7,16 +7,20 @@
     <string name="login_subtitle">Farm management at your fingertips</string>
     <string name="mobile_number_label">Mobile Number</string>
     <string name="mobile_number_hint">10-digit mobile number</string>
-    <string name="password_label">Password</string>
-    <string name="password_hint">Enter your password</string>
+    <string name="otp_title">Verify OTP</string>
+    <string name="otp_subtitle">Enter the code sent to +91 %1$s</string>
+    <string name="otp_label">OTP</string>
+    <string name="otp_hint">6-digit code</string>
+    <string name="send_otp_button">Send OTP</string>
+    <string name="verify_otp_button">Verify &amp; Sign In</string>
+    <string name="change_mobile_button">Change mobile number</string>
     <string name="remember_login">Remember login</string>
-    <string name="login_button">Login</string>
-    <string name="show_password">Show password</string>
-    <string name="hide_password">Hide password</string>
 
     <!-- Validation -->
     <string name="error_mobile_required">Mobile number is required</string>
     <string name="error_mobile_invalid">Enter a valid 10-digit Indian mobile number</string>
+    <string name="error_otp_required">OTP is required</string>
+    <string name="error_otp_invalid">Enter the 6-digit OTP</string>
     <string name="error_password_required">Password is required</string>
     <string name="error_password_too_short">Password must be at least %1$d characters</string>
 

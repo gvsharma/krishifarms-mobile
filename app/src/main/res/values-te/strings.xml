@@ -7,16 +7,20 @@
     <string name="login_subtitle">మీ చేతివేలికల్లో వ్యవసాయ నిర్వహణ</string>
     <string name="mobile_number_label">మొబైల్ నంబర్</string>
     <string name="mobile_number_hint">10-అంకెల మొబైల్ నంబర్</string>
-    <string name="password_label">పాస్‌వర్డ్</string>
-    <string name="password_hint">మీ పాస్‌వర్డ్‌ను నమోదు చేయండి</string>
+    <string name="otp_title">OTP ధృవీకరించండి</string>
+    <string name="otp_subtitle">+91 %1$s కు పంపిన కోడ్‌ను నమోదు చేయండి</string>
+    <string name="otp_label">OTP</string>
+    <string name="otp_hint">6-అంకెల కోడ్</string>
+    <string name="send_otp_button">OTP పంపు</string>
+    <string name="verify_otp_button">ధృవీకరించి సైన్ ఇన్</string>
+    <string name="change_mobile_button">మొబైల్ నంబర్ మార్చు</string>
     <string name="remember_login">లాగిన్ గుర్తుంచుకో</string>
-    <string name="login_button">లాగిన్</string>
-    <string name="show_password">పాస్‌వర్డ్ చూపించు</string>
-    <string name="hide_password">పాస్‌వర్డ్ దాచు</string>
 
     <!-- Validation -->
     <string name="error_mobile_required">మొబైల్ నంబర్ అవసరం</string>
     <string name="error_mobile_invalid">చెల్లుబాటు అయ్యే 10-అంకెల Indian mobile number నమోదు చేయండి</string>
+    <string name="error_otp_required">OTP అవసరం</string>
+    <string name="error_otp_invalid">6-అంకెల OTP నమోదు చేయండి</string>
     <string name="error_password_required">పాస్‌వర్డ్ అవసరం</string>
     <string name="error_password_too_short">పాస్‌వర్డ్ కనీసం %1$d అక్షరాలు ఉండాలి</string>
 

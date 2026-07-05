@@ -7,6 +7,9 @@ import com.krishifarms.mobile.core.network.NetworkResult
 import com.krishifarms.mobile.core.network.safeApiCall
 import com.krishifarms.mobile.feature.auth.data.dto.LoginRequest
 import com.krishifarms.mobile.feature.auth.data.dto.RefreshTokenRequest
+import com.krishifarms.mobile.feature.auth.data.firebase.FirebasePhoneAuthService
+import com.krishifarms.mobile.feature.auth.data.firebase.PhoneVerificationResult
+import com.krishifarms.mobile.feature.auth.data.firebase.toE164IndianMobile
 import com.krishifarms.mobile.feature.auth.data.local.AuthPreferences
 import com.krishifarms.mobile.feature.auth.data.local.TokenStorage
 import com.krishifarms.mobile.feature.auth.data.mapper.SessionMapper
@@ -26,6 +29,7 @@ class AuthRepositoryImpl @Inject constructor(
     private val authPreferences: AuthPreferences,
     private val sessionManager: SessionManager,
     private val sessionMapper: SessionMapper,
+    private val firebasePhoneAuthService: FirebasePhoneAuthService,
 ) : AuthRepository {
 
     override val currentUser: Flow<User?> = sessionManager.session.map { it?.user }
@@ -67,6 +71,68 @@ class AuthRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun sendPhoneOtp(
+        activity: android.app.Activity,
+        mobile: String,
+    ): Result<PhoneVerificationResult> {
+        return try {
+            Result.Success(
+                firebasePhoneAuthService.sendVerificationCode(
+                    activity = activity,
+                    e164Phone = toE164IndianMobile(mobile),
+                ),
+            )
+        } catch (exception: Exception) {
+            Result.Error(exception.message ?: "Failed to send OTP")
+        }
+    }
+
+    override suspend fun completeFirebaseOtpLogin(
+        verificationId: String,
+        otp: String,
+        rememberLogin: Boolean,
+    ): Result<UserSession> {
+        return try {
+            val firebaseToken = firebasePhoneAuthService.signInAndGetIdToken(verificationId, otp)
+            exchangeFirebaseLogin(firebaseToken, rememberLogin)
+        } catch (exception: Exception) {
+            Result.Error(exception.message ?: "OTP verification failed")
+        }
+    }
+
+    override suspend fun exchangeFirebaseLogin(
+        firebaseIdToken: String,
+        rememberLogin: Boolean,
+    ): Result<UserSession> = exchangeFirebaseToken(firebaseIdToken, rememberLogin)
+
+    private suspend fun exchangeFirebaseToken(
+        firebaseIdToken: String,
+        rememberLogin: Boolean,
+    ): Result<UserSession> {
+        tokenStorage.clearTokens()
+        return when (
+            val result = safeApiCall {
+                authApi.firebaseLogin("Bearer $firebaseIdToken")
+            }
+        ) {
+            is NetworkResult.Success -> {
+                val tokens = result.data.data
+                tokenStorage.saveTokens(tokens.accessToken, tokens.refreshToken)
+                authPreferences.setRememberLogin(rememberLogin)
+                sessionManager.updateFromLogin(tokens, SessionSource.LOGIN)
+                val session = sessionMapper.fromTokenResponse(tokens, SessionSource.LOGIN)
+                authPreferences.saveUser(session.user)
+                firebasePhoneAuthService.signOutFirebase()
+                Result.Success(session)
+            }
+
+            is NetworkResult.Error -> {
+                firebasePhoneAuthService.signOutFirebase()
+                Result.Error(result.message)
+            }
+        }
+    }
+
     override suspend fun refreshToken(): Result<Unit> {
         val refreshToken = tokenStorage.getRefreshToken()
             ?: return Result.Error("No refresh token available")
@@ -97,6 +163,7 @@ class AuthRepositoryImpl @Inject constructor(
             }
         }
         clearLocalSession(clearRememberLogin = true)
+        firebasePhoneAuthService.signOutFirebase()
         return Result.Success(Unit)
     }
 

@@ -86,5 +86,6 @@ class SessionMapper @Inject constructor(
         mobile = mobile,
         email = email,
         role = role,
+        villageId = villageId,
     )
 }
