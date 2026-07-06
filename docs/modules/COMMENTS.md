@@ -21,7 +21,7 @@ feature/comments/
 ├── domain/repository/CommentRepository.kt
 ├── presentation/CommentThread.kt
 ├── presentation/CommentViewModel.kt
-└── di/CommentsModule.kt
+└── di/CommentModule.kt
 ```
 
 ## Embed on a detail screen
