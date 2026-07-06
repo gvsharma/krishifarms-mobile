@@ -133,7 +133,7 @@ krishifarms-mobile/
 | *(root)* | `KrishiFarmsApplication`, `MainActivity` |
 | `core/common` | `Result`, `SyncStatus`, `Resource`, dispatchers, network monitor |
 | `core/di` | Hilt modules: `AppModule`, `NetworkModule`, `DatabaseModule`, `RepositoryModule` |
-| `core/network` | Retrofit services, DTOs, interceptors, `safeApiCall`, token refresh |
+| `core/network` | Retrofit services, DTOs, interceptors (`DeviceHeadersInterceptor`, auth), `safeApiCall`, token refresh |
 | `core/database` | `KrishiFarmsDatabase`, entities, DAOs, type converters, `SyncMetadata` |
 | `core/data` | Shared repository implementations (e.g. `SyncRepositoryImpl`) |
 | `core/domain` | Shared domain models and repository interfaces |
@@ -147,8 +147,9 @@ krishifarms-mobile/
 | `feature/procurement` | Procurement list, detail, form, repository, sync |
 | `feature/expense` | Expense list, detail, form, bill picker, repository, sync |
 | `feature/worker` | Workers, work orders, attendance, repositories |
-| `feature/document` | Document domain models and repository interface |
-| `feature/farmers` | Legacy/alternate farmer package stub (prefer `feature/farmer`) |
+| `feature/document` | Document list, CameraX capture, upload, preview |
+| `feature/comments` | Universal comment thread — `CommentApi`, `CommentThread`, farmer detail embed |
+| `feature/settings` | Settings shell — profile, role, logout, sync debug link |
 
 Each feature follows: `data/` → `domain/` → `presentation/` → `di/` → `navigation/` (when wired).
 
@@ -168,12 +169,16 @@ Status reflects **code completeness** and **navigation wiring** in `MainNavGraph
 | **Expense** | ✅ | ✅ | 2–3 | Approval flow Phase 3 |
 | **Document** | ✅ | ✅ | 1 | CameraX capture, upload, preview |
 | **Sync engine** | ✅ | — | 1–3 | See [docs/SYNC_ENGINE.md](docs/SYNC_ENGINE.md) |
-| **Design system / Bottom nav** | 🔶 | ✅ | 1 | 5-tab `MainBottomNav` + dynamic RBAC drawer; full hub grids still stub |
+| **Design system** | 🔶 | — | 1 | Canopia M3 theme + Helvetica stack — [MATERIAL_DESIGN.md](docs/MATERIAL_DESIGN.md) |
+| **Comments** | ✅ | embed | M1 | `CommentThread` on farmer detail — [modules/COMMENTS.md](docs/modules/COMMENTS.md) |
+| **Device headers** | ✅ | — | M1 | `X-Device-Id`, `X-Client-Type: mobile` on all API calls |
+| **Bottom navigation** | 🔶 | ✅ | 1 | 5-tab `MainBottomNav` + dynamic RBAC drawer; full hub grids still stub |
 | **Farms** | 🔶 | stub | 1 | Room entity exists; UI stub |
 | **Collections** | ❌ | stub | 2 | Fast-entry — P0 Phase 2 |
 | **Farmer payments / Payments** | ❌ / 🔶 | stub | 2–3 | Payments entity exists |
 | **Vehicles / Trips / Assets / Rentals** | ❌ | stub | 4 | Fleet hub |
-| **Settings / Sync UI** | ❌ / 🔶 | stub | 1 | Wire `SyncDebugScreen` |
+| **Settings** | ✅ | ✅ | 1 | Profile, role, logout, sync debug link — `SettingsScreen` |
+| **Sync status UI** | ✅ | ✅ | 1 | `SyncDebugScreen` at `Routes.SYNC` |
 | **Global search / Biometric / FCM** | ❌ | — | 2–4 | See product architecture doc |
 
 Legend: ✅ complete · 🔶 partial · ❌ not started / stub only
@@ -348,6 +353,9 @@ Quick pointers:
 |----------|---------|
 | **[docs/AGENTS.md](docs/AGENTS.md)** | **Primary AI agent guide** — start here every session |
 | **[docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)** | **Design tokens** — Canopia-inspired colors, typography, shapes, components |
+| **[docs/MATERIAL_DESIGN.md](docs/MATERIAL_DESIGN.md)** | Material 3 theme, Helvetica typography, M1 components |
+| **[docs/PRODUCT_ROADMAP_MOBILE.md](docs/PRODUCT_ROADMAP_MOBILE.md)** | Phased mobile rollout (M1–M6) |
+| **[docs/modules/COMMENTS.md](docs/modules/COMMENTS.md)** | Universal comments API integration and embed guide |
 | **[docs/PRODUCT_ARCHITECTURE.md](docs/PRODUCT_ARCHITECTURE.md)** | **Product spec** — multi-module layout, design system, bottom nav, wireframes, roles, phased rollout, migration |
 | **[docs/RBAC_IMPLEMENTATION_PLAN.md](docs/RBAC_IMPLEMENTATION_PLAN.md)** | **RBAC rollout** — permission-driven UI, session model, navigation guards, phased migration |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Layer architecture: Clean Architecture, Room schema, security, sync protocol |
