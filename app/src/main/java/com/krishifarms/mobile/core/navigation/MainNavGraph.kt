@@ -37,6 +37,7 @@ import androidx.navigation.navArgument
 import com.krishifarms.mobile.R
 import com.krishifarms.mobile.core.security.rbac.GuardedRoute
 import com.krishifarms.mobile.core.security.rbac.MenuEntry
+import com.krishifarms.mobile.feature.admin.navigation.adminRoutes
 import com.krishifarms.mobile.feature.dashboard.presentation.DashboardScreen
 import com.krishifarms.mobile.feature.expense.presentation.detail.ExpenseDetailScreen
 import com.krishifarms.mobile.feature.expense.presentation.form.ExpenseFormScreen
@@ -383,9 +384,17 @@ fun MainNavGraph(
                         SettingsScreen(
                             onLogout = onLogout,
                             onOpenSyncDebug = { guardedNavigate(Routes.SYNC) },
+                            onOpenAdmin = { guardedNavigate(com.krishifarms.mobile.feature.admin.navigation.AdminRoutes.HUB) },
                         )
                     }
                 }
+
+                adminRoutes(
+                    permissionManager = permissionManager,
+                    onNavigateToDashboard = ::goDashboard,
+                    guardedNavigate = ::guardedNavigate,
+                    onBack = { navController.popBackStack() },
+                )
 
                 composable(Routes.SYNC) {
                     GuardedRoute(Routes.SYNC, permissionManager, ::goDashboard) {

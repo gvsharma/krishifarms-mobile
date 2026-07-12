@@ -53,6 +53,7 @@
     <string name="nav_rentals">అద్దెలు</string>
     <string name="nav_documents">పత్రాలు</string>
     <string name="nav_settings">సెట్టింగ్‌లు</string>
+    <string name="nav_admin">అడ్మిన్</string>
     <string name="nav_sync">సమకాలీకరణ</string>
 
     <!-- Dashboard -->
@@ -91,6 +92,8 @@
     <string name="common_back">వెనుకకు</string>
     <string name="common_menu">మెనూ</string>
     <string name="common_save">సేవ్</string>
+    <string name="common_add">జోడించు</string>
+    <string name="common_edit">సవరించు</string>
     <string name="common_cancel">రద్దు</string>
     <string name="common_delete">తొలగించు</string>
     <string name="common_search">వెతకండి</string>
@@ -310,4 +313,33 @@
     <string name="document_type_receipt">రసీదు</string>
     <string name="document_type_upi_screenshot">UPI స్క్రీన్‌షాట్</string>
     <string name="document_type_photo">ఫోటో</string>
+
+    <!-- Admin -->
+    <string name="admin_title">పరిపాలన</string>
+    <string name="admin_subtitle">CRM తో పంచుకునే క్యాటలాగ్‌లు మరియు వినియోగదారులు</string>
+    <string name="admin_open_hub">అడ్మిన్ హబ్ తెరువు</string>
+    <string name="admin_users">వినియోగదారులు</string>
+    <string name="admin_crop_types">పంట రకాలు</string>
+    <string name="admin_vehicle_types">వాహన రకాలు</string>
+    <string name="admin_activity_types">కార్యకలాప రకాలు</string>
+    <string name="admin_buyers">కొనుగోలుదారులు</string>
+    <string name="admin_agents">ఫీల్డ్ ఏజెంట్లు</string>
+    <string name="admin_villages">గ్రామాలు</string>
+    <string name="admin_expense_categories">ఖర్చు వర్గాలు</string>
+    <string name="admin_payment_modes">చెల్లింపు విధానాలు</string>
+    <string name="admin_add_item">అంశం జోడించు</string>
+    <string name="admin_edit_item">అంశం సవరించు</string>
+    <string name="admin_add_user">వినియోగదారు జోడించు</string>
+    <string name="admin_edit_user">వినియోగదారు సవరించు</string>
+    <string name="admin_field_name">పేరు</string>
+    <string name="admin_field_code">కోడ్</string>
+    <string name="admin_field_phone">ఫోన్</string>
+    <string name="admin_field_type">రకం</string>
+    <string name="admin_field_service_category">సేవా వర్గం</string>
+    <string name="admin_field_full_name">పూర్తి పేరు</string>
+    <string name="admin_field_email">ఇమెయిల్</string>
+    <string name="admin_field_password">పాస్‌వర్డ్</string>
+    <string name="admin_field_password_optional">కొత్త పాస్‌వర్డ్ (ఐచ్ఛికం)</string>
+    <string name="admin_field_role">పాత్ర</string>
+    <string name="admin_field_active">సక్రియం</string>
 </resources>

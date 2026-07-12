@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
+import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Agriculture
 import androidx.compose.material.icons.filled.AttachMoney
 import androidx.compose.material.icons.filled.Dashboard
@@ -22,6 +23,7 @@ import androidx.compose.material.icons.filled.Sync
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.krishifarms.mobile.R
 import com.krishifarms.mobile.core.navigation.Routes
+import com.krishifarms.mobile.feature.admin.navigation.AdminRoutes
 import com.krishifarms.mobile.core.security.session.UserContext
 
 data class MenuEntry(
@@ -51,6 +53,7 @@ object MenuRegistry {
         MenuEntry("assets", Routes.ASSETS, R.string.nav_assets, Icons.Default.Inventory2, 130, Permission.ASSET_VIEW),
         MenuEntry("rentals", Routes.RENTALS, R.string.nav_rentals, Icons.Default.Grass, 140, Permission.RENTAL_VIEW),
         MenuEntry("documents", Routes.DOCUMENTS, R.string.nav_documents, Icons.Default.Description, 150, Permission.DOCUMENT_VIEW),
+        MenuEntry("admin", AdminRoutes.HUB, R.string.nav_admin, Icons.Default.AdminPanelSettings, 155, Permission.SETTINGS_MANAGE),
         MenuEntry("settings", Routes.SETTINGS, R.string.nav_settings, Icons.Default.Settings, 160, Permission.SETTINGS_VIEW),
         MenuEntry("sync", Routes.SYNC, R.string.nav_sync, Icons.Default.Sync, 170, Permission.SYNC_MANAGE),
     )

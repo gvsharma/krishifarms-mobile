@@ -3,6 +3,7 @@ package com.krishifarms.mobile.core.security.rbac
 import com.krishifarms.mobile.core.navigation.ExpenseRoutes
 import com.krishifarms.mobile.core.navigation.ProcurementRoutes
 import com.krishifarms.mobile.core.navigation.Routes
+import com.krishifarms.mobile.feature.admin.navigation.AdminRoutes
 import com.krishifarms.mobile.feature.document.navigation.DocumentRoutes
 
 object ScreenAccess {
@@ -42,6 +43,13 @@ object ScreenAccess {
         DocumentRoutes.CAPTURE to setOf(Permission.DOCUMENT_CREATE),
         DocumentRoutes.PREVIEW to setOf(Permission.DOCUMENT_VIEW),
         Routes.MORE to emptySet(),
+        AdminRoutes.HUB to setOf(Permission.SETTINGS_MANAGE, Permission.USER_MANAGE),
+        AdminRoutes.CATALOG_LIST to setOf(Permission.SETTINGS_MANAGE),
+        AdminRoutes.CATALOG_FORM to setOf(Permission.SETTINGS_MANAGE),
+        AdminRoutes.CATALOG_FORM_EDIT to setOf(Permission.SETTINGS_MANAGE),
+        AdminRoutes.USERS to setOf(Permission.USER_MANAGE),
+        AdminRoutes.USER_FORM to setOf(Permission.USER_MANAGE),
+        AdminRoutes.USER_FORM_EDIT to setOf(Permission.USER_MANAGE),
         Routes.SETTINGS to setOf(Permission.SETTINGS_VIEW),
         Routes.SYNC to setOf(Permission.SYNC_MANAGE, Permission.SETTINGS_VIEW),
     )
