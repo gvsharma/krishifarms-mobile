@@ -10,6 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.Button
@@ -41,6 +42,7 @@ import com.krishifarms.mobile.core.locale.LocalePreferences
 fun SettingsScreen(
     onLogout: () -> Unit,
     onOpenSyncDebug: () -> Unit = {},
+    onOpenAdmin: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -257,6 +259,28 @@ fun SettingsScreen(
                         .padding(bottom = 16.dp),
                 ) {
                     Text(stringResource(R.string.settings_open_sync_debug))
+                }
+            }
+
+            if (uiState.canOpenAdmin) {
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.admin_title)) },
+                        supportingContent = { Text(stringResource(R.string.admin_subtitle)) },
+                        leadingContent = {
+                            Icon(Icons.Default.AdminPanelSettings, contentDescription = null)
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedButton(
+                        onClick = onOpenAdmin,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
+                            .padding(bottom = 16.dp),
+                    ) {
+                        Text(stringResource(R.string.admin_open_hub))
+                    }
                 }
             }
 

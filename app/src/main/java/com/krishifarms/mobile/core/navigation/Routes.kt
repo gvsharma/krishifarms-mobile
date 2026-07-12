@@ -68,6 +68,7 @@ object Routes {
     const val RENTALS = "rentals"
     const val DOCUMENTS = "documents"
     const val MORE = "more"
+    const val ADMIN = "admin"
     const val SETTINGS = "settings"
     const val SYNC = "sync"
 }

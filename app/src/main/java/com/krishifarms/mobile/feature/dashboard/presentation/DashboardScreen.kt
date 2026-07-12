@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Assignment
 import androidx.compose.material.icons.outlined.AttachMoney
+import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.HomeWork
@@ -47,6 +48,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.krishifarms.mobile.R
 import com.krishifarms.mobile.core.navigation.Routes
+import com.krishifarms.mobile.feature.admin.navigation.AdminRoutes
 import com.krishifarms.mobile.core.security.rbac.Permission
 import com.krishifarms.mobile.core.security.session.UserContext
 import com.krishifarms.mobile.feature.dashboard.presentation.components.DashboardStatCard
@@ -400,6 +402,14 @@ private fun UserContext?.quickActions(): List<DashboardQuickAction> {
             to (accessibleModules.contains("procurement") || permissions.contains(Permission.PROCUREMENT_VIEW)),
         DashboardQuickAction(Routes.DOCUMENTS, R.string.nav_documents, Icons.Outlined.Description)
             to (accessibleModules.contains("documents") || permissions.contains(Permission.DOCUMENT_VIEW)),
+        DashboardQuickAction(AdminRoutes.HUB, R.string.nav_admin, Icons.Outlined.AdminPanelSettings)
+            to (
+                accessibleModules.contains("admin") ||
+                    permissions.contains(Permission.SETTINGS_MANAGE) ||
+                    permissions.contains(Permission.USER_MANAGE) ||
+                    roles.contains("OWNER") ||
+                    roles.contains("MANAGER")
+                ),
     )
     return candidates.filter { it.second }.map { it.first }
 }

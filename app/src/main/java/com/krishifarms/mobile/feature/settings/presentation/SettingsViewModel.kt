@@ -8,6 +8,7 @@ import com.krishifarms.mobile.core.locale.LocalePreferences
 import com.krishifarms.mobile.core.network.DeviceIdStore
 import com.krishifarms.mobile.core.network.NetworkResult
 import com.krishifarms.mobile.core.network.safeApiCall
+import com.krishifarms.mobile.core.security.rbac.Permission
 import com.krishifarms.mobile.core.security.session.SessionManager
 import com.krishifarms.mobile.feature.users.data.dto.SessionDto
 import com.krishifarms.mobile.feature.users.data.dto.UserSelfUpdateRequest
@@ -42,6 +43,7 @@ data class SettingsUiState(
     val sessionsLoading: Boolean = false,
     val sessionsError: String? = null,
     val localeUpdating: Boolean = false,
+    val canOpenAdmin: Boolean = false,
 )
 
 @HiltViewModel
@@ -83,6 +85,9 @@ class SettingsViewModel @Inject constructor(
             sessionsLoading = extras.sessionsLoading,
             sessionsError = extras.sessionsError,
             localeUpdating = extras.localeUpdating,
+            canOpenAdmin = context?.permissions?.any {
+                it == Permission.SETTINGS_MANAGE || it == Permission.USER_MANAGE
+            } == true || context?.roles?.any { it == "OWNER" || it == "MANAGER" } == true,
         )
     }.stateIn(
         viewModelScope,
