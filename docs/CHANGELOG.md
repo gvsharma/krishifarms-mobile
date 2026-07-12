@@ -4,6 +4,7 @@
 
 ### Added
 
+- **Play Store release guide** — `docs/PLAY_STORE_RELEASE.md` (signing, Firebase SHA, store assets, listing copy, data safety, rollout tracks)
 - **More hub (2A)** — bottom-nav More opens `MoreScreen` (RBAC module grid from `DynamicMenuProvider`); Settings is a tile, not the tab itself (`Routes.MORE`)
 - **Home / Dashboard polish (2B)** — greeting header, permission-gated quick-action chips (Farmers / Procurement / Documents), Today's summary cards; drawer label "All modules"
 - **FCM push** — `firebase-messaging`, `KrishiFirebaseMessagingService`, `DevicesApi` (`POST/DELETE devices/push-tokens`); register after login / revoke on logout; CRM notification channel + pending deep-link extras (`procurement` / `farmer_comment` / `document`)
