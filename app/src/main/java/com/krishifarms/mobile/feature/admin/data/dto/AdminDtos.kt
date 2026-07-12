@@ -56,11 +56,27 @@ data class FieldAgentDto(
 )
 
 @Serializable
+data class DistrictDto(
+    val id: String,
+    val name: String,
+    val state: String? = null,
+)
+
+@Serializable
+data class MandalDto(
+    val id: String,
+    val name: String,
+    @SerialName("district_id") val districtId: String,
+)
+
+@Serializable
 data class VillageDto(
     val id: String,
     val name: String,
     val mandal: String? = null,
     val district: String? = null,
+    @SerialName("district_id") val districtId: String? = null,
+    @SerialName("mandal_id") val mandalId: String? = null,
 )
 
 @Serializable

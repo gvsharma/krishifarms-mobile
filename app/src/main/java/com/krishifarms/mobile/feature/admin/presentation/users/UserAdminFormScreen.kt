@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.krishifarms.mobile.R
+import com.krishifarms.mobile.core.security.rbac.RoleLabels
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -114,7 +115,9 @@ fun UserAdminFormScreen(
 
             ExposedDropdownMenuBox(expanded = roleExpanded, onExpandedChange = { roleExpanded = it }) {
                 OutlinedTextField(
-                    value = uiState.roles.firstOrNull { it.id == uiState.roleId }?.name.orEmpty(),
+                    value = uiState.roles.firstOrNull { it.id == uiState.roleId }
+                        ?.let { RoleLabels.displayName(it.code) }
+                        .orEmpty(),
                     onValueChange = {},
                     readOnly = true,
                     label = { Text(stringResource(R.string.admin_field_role)) },
@@ -124,7 +127,11 @@ fun UserAdminFormScreen(
                 ExposedDropdownMenu(expanded = roleExpanded, onDismissRequest = { roleExpanded = false }) {
                     uiState.roles.forEach { role ->
                         DropdownMenuItem(
-                            text = { Text("${role.name} (${role.code})") },
+                            text = {
+                                Text(
+                                    "${RoleLabels.displayName(role.code)} (${role.code})",
+                                )
+                            },
                             onClick = {
                                 viewModel.onRoleChange(role.id)
                                 roleExpanded = false

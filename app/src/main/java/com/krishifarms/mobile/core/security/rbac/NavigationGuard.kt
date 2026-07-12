@@ -1,6 +1,7 @@
 package com.krishifarms.mobile.core.security.rbac
 
 import com.krishifarms.mobile.core.navigation.ExpenseRoutes
+import com.krishifarms.mobile.core.navigation.FieldServiceRoutes
 import com.krishifarms.mobile.core.navigation.ProcurementRoutes
 import com.krishifarms.mobile.core.navigation.Routes
 import com.krishifarms.mobile.feature.admin.navigation.AdminRoutes
@@ -37,6 +38,8 @@ object ScreenAccess {
         Routes.VEHICLE_TRIPS to setOf(Permission.TRIP_VIEW),
         Routes.ASSETS to setOf(Permission.ASSET_VIEW),
         Routes.RENTALS to setOf(Permission.RENTAL_VIEW),
+        Routes.FIELD_SERVICES to setOf(Permission.FIELD_SERVICE_VIEW),
+        FieldServiceRoutes.FORM to setOf(Permission.FIELD_SERVICE_CREATE),
         Routes.DOCUMENTS to setOf(Permission.DOCUMENT_VIEW),
         DocumentRoutes.LIST to setOf(Permission.DOCUMENT_VIEW),
         DocumentRoutes.UPLOAD to setOf(Permission.DOCUMENT_CREATE),

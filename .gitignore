@@ -94,4 +94,5 @@ Thumbs.db
 
 # Secrets
 secrets.properties
+keystore.properties
 *.env

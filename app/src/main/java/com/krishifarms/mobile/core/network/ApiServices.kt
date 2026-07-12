@@ -16,6 +16,7 @@ import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.Multipart
 import retrofit2.http.POST
+import retrofit2.http.PATCH
 import retrofit2.http.PUT
 import retrofit2.http.Part
 import retrofit2.http.Path
@@ -41,28 +42,23 @@ interface FarmerApiService {
         @Query("page") page: Int = 1,
         @Query("page_size") pageSize: Int = 50,
         @Query("since") since: Long? = null,
-    ): FarmerDtos.FarmerListResponse
-
-    @GET("farmers/search")
-    suspend fun searchFarmers(
-        @Query("q") query: String,
-    ): FarmerDtos.FarmerListResponse
+    ): ApiResponse<FarmerDtos.FarmerListResponse>
 
     @GET("farmers/{id}")
-    suspend fun getFarmer(@Path("id") id: String): FarmerDtos.FarmerDto
+    suspend fun getFarmer(@Path("id") id: String): ApiResponse<FarmerDtos.FarmerDto>
 
     @POST("farmers")
     suspend fun createFarmer(
         @Header("Idempotency-Key") idempotencyKey: String,
         @Body request: FarmerDtos.CreateFarmerRequest,
-    ): FarmerDtos.FarmerDto
+    ): ApiResponse<FarmerDtos.FarmerDto>
 
-    @PUT("farmers/{id}")
+    @PATCH("farmers/{id}")
     suspend fun updateFarmer(
         @Path("id") id: String,
         @Header("Idempotency-Key") idempotencyKey: String,
         @Body request: FarmerDtos.UpdateFarmerRequest,
-    ): FarmerDtos.FarmerDto
+    ): ApiResponse<FarmerDtos.FarmerDto>
 }
 
 interface FarmApiService {

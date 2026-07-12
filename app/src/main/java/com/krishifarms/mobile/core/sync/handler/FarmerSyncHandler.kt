@@ -3,7 +3,7 @@ package com.krishifarms.mobile.core.sync.handler
 import com.krishifarms.mobile.core.common.SyncStatus
 import com.krishifarms.mobile.core.database.dao.FarmerDao
 import com.krishifarms.mobile.core.database.entity.SyncOperationEntity
-import com.krishifarms.mobile.core.data.mapper.toEntity
+import com.krishifarms.mobile.feature.farmer.data.mapper.toEntity
 import com.krishifarms.mobile.core.network.FarmerApiService
 import com.krishifarms.mobile.core.network.dto.FarmerDtos
 import com.krishifarms.mobile.core.sync.domain.RemoteEntitySnapshot
@@ -34,21 +34,31 @@ class FarmerSyncHandler @Inject constructor(
             }
         }
 
+        val notes = buildString {
+            if (payload.bankDetails.isNotBlank()) append("Bank: ${payload.bankDetails}")
+            if (payload.cropTypes.isNotEmpty()) {
+                if (isNotEmpty()) append(" | ")
+                append("Crops: ${payload.cropTypes.joinToString(",")}")
+            }
+            if (payload.landAcres > 0) {
+                if (isNotEmpty()) append(" | ")
+                append("Acres: ${payload.landAcres}")
+            }
+        }.ifBlank { null }
+
         return when (operation.operationType) {
             SyncOperationType.CREATE -> executeApi {
                 val response = farmerApi.createFarmer(
                     idempotencyKey = operation.idempotencyKey,
                     request = FarmerDtos.CreateFarmerRequest(
-                        name = payload.name,
-                        phone = payload.phone,
-                        village = payload.village,
-                        bankDetails = payload.bankDetails,
-                        landAcres = payload.landAcres,
-                        cropTypes = payload.cropTypes,
+                        fullName = payload.name,
+                        phonePrimary = payload.phone,
+                        villageId = payload.villageId.ifBlank { payload.village },
+                        notes = notes,
                     ),
                 )
-                farmerDao.upsert(response.toEntity(localId = operation.entityId))
-                response
+                farmerDao.upsert(response.data.toEntity(localId = operation.entityId))
+                response.data
             }
 
             SyncOperationType.UPDATE -> executeApi {
@@ -57,16 +67,14 @@ class FarmerSyncHandler @Inject constructor(
                     id = targetId,
                     idempotencyKey = operation.idempotencyKey,
                     request = FarmerDtos.UpdateFarmerRequest(
-                        name = payload.name,
-                        phone = payload.phone,
-                        village = payload.village,
-                        bankDetails = payload.bankDetails,
-                        landAcres = payload.landAcres,
-                        cropTypes = payload.cropTypes,
+                        fullName = payload.name,
+                        phonePrimary = payload.phone,
+                        villageId = payload.villageId.ifBlank { null },
+                        notes = notes,
                     ),
                 )
-                farmerDao.upsert(response.toEntity(localId = operation.entityId))
-                response
+                farmerDao.upsert(response.data.toEntity(localId = operation.entityId))
+                response.data
             }
 
             SyncOperationType.DELETE -> {
@@ -79,7 +87,7 @@ class FarmerSyncHandler @Inject constructor(
     override suspend fun fetchRemote(entityId: String): RemoteEntitySnapshot? {
         return runCatching {
             val remoteId = farmerDao.getById(entityId)?.serverId ?: entityId.removePrefix("local_")
-            val dto = farmerApi.getFarmer(remoteId)
+            val dto = farmerApi.getFarmer(remoteId).data
             RemoteEntitySnapshot(
                 entityId = dto.id,
                 updatedAt = dto.updatedAt,

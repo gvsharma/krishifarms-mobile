@@ -9,6 +9,7 @@ import com.krishifarms.mobile.core.network.DeviceIdStore
 import com.krishifarms.mobile.core.network.NetworkResult
 import com.krishifarms.mobile.core.network.safeApiCall
 import com.krishifarms.mobile.core.security.rbac.Permission
+import com.krishifarms.mobile.core.security.rbac.RoleLabels
 import com.krishifarms.mobile.core.security.session.SessionManager
 import com.krishifarms.mobile.feature.users.data.dto.SessionDto
 import com.krishifarms.mobile.feature.users.data.dto.UserSelfUpdateRequest
@@ -73,8 +74,9 @@ class SettingsViewModel @Inject constructor(
         SettingsUiState(
             userName = context?.user?.name.orEmpty(),
             userMobile = context?.user?.mobile.orEmpty(),
-            rolesLabel = context?.roles?.joinToString(", ")
-                ?.ifBlank { context.user.role.orEmpty() }
+            rolesLabel = context?.roles
+                ?.let { RoleLabels.formatRoles(it) }
+                ?.ifBlank { RoleLabels.displayName(context.user.role.orEmpty()) }
                 .orEmpty(),
             deviceId = deviceId,
             deviceModel = Build.MODEL.orEmpty(),

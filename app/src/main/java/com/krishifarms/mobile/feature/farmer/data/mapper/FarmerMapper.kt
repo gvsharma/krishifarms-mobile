@@ -13,6 +13,7 @@ fun FarmerEntity.toDomain(): Farmer = Farmer(
     serverId = serverId,
     name = name,
     village = village,
+    villageId = villageId,
     phone = phone,
     bankDetails = bankDetails,
     landAcres = landAcres,
@@ -20,27 +21,35 @@ fun FarmerEntity.toDomain(): Farmer = Farmer(
     syncStatus = sync.syncStatus,
 )
 
-fun FarmerDtos.FarmerDto.toEntity(localId: String? = null): FarmerEntity = FarmerEntity(
-    id = localId ?: id,
-    serverId = id,
-    name = name,
-    village = village,
-    phone = phone,
-    bankDetails = bankDetails,
-    landAcres = landAcres,
-    cropTypes = cropTypes.toCropTypesStorage(),
-    sync = SyncMetadata(
-        syncStatus = SyncStatus.SYNCED,
-        lastSyncedAt = updatedAt,
-        localUpdatedAt = updatedAt,
-    ),
-)
+fun FarmerDtos.FarmerDto.toEntity(localId: String? = null): FarmerEntity {
+    val displayName = fullName.ifBlank { name }
+    val displayPhone = phonePrimary.ifBlank { phone }
+    val displayVillage = villageName?.takeIf { it.isNotBlank() } ?: village
+    val now = System.currentTimeMillis()
+    return FarmerEntity(
+        id = localId ?: id,
+        serverId = id,
+        name = displayName,
+        village = displayVillage,
+        villageId = villageId,
+        phone = displayPhone,
+        bankDetails = bankDetails,
+        landAcres = landAcres,
+        cropTypes = cropTypes.toCropTypesStorage(),
+        sync = SyncMetadata(
+            syncStatus = SyncStatus.SYNCED,
+            lastSyncedAt = if (updatedAt > 0) updatedAt else now,
+            localUpdatedAt = if (updatedAt > 0) updatedAt else now,
+        ),
+    )
+}
 
 fun Farmer.toEntity(syncStatus: SyncStatus, existingSync: SyncMetadata? = null): FarmerEntity = FarmerEntity(
     id = id,
     serverId = serverId,
     name = name,
     village = village,
+    villageId = villageId,
     phone = phone,
     bankDetails = bankDetails,
     landAcres = landAcres,

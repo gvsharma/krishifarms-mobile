@@ -2,6 +2,9 @@ package com.krishifarms.mobile.feature.procurement.presentation.form
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.krishifarms.mobile.feature.masterdata.data.LocationRepository
+import com.krishifarms.mobile.feature.procurement.domain.ProcurementDraftExtras
+import com.krishifarms.mobile.feature.procurement.domain.ProcurementDraftExtrasCodec
 import com.krishifarms.mobile.feature.procurement.domain.repository.CreateProcurementInput
 import com.krishifarms.mobile.feature.procurement.domain.repository.ProcurementRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -15,6 +18,7 @@ import javax.inject.Inject
 @HiltViewModel
 class ProcurementFormViewModel @Inject constructor(
     private val repository: ProcurementRepository,
+    private val locationRepository: LocationRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProcurementFormUiState())
@@ -22,13 +26,16 @@ class ProcurementFormViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
+            val districts = locationRepository.listDistricts().getOrDefault(emptyList())
             repository.loadReferenceData().fold(
-                onSuccess = { (farmers, crops) ->
+                onSuccess = { data ->
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            farmers = farmers,
-                            cropOptions = crops,
+                            farmers = data.farmers,
+                            cropOptions = data.crops,
+                            buyers = data.buyers,
+                            districts = districts,
                         )
                     }
                 },
@@ -36,6 +43,7 @@ class ProcurementFormViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
+                            districts = districts,
                             errorMessage = error.message,
                         )
                     }
@@ -54,12 +62,57 @@ class ProcurementFormViewModel @Inject constructor(
     }
 
     fun onCropSelected(cropTypeId: String) {
+        val crop = _uiState.value.cropOptions.find { it.id == cropTypeId }
+        val defaultMoisture = crop?.defaultMoisturePct?.let { formatDecimal(it) }.orEmpty()
         _uiState.update {
             it.copy(
                 selectedCropTypeId = cropTypeId,
+                moisture = if (it.moisture.isBlank()) defaultMoisture else it.moisture,
                 validationErrors = it.validationErrors - "crop",
             )
         }
+    }
+
+    fun onBuyerSelected(buyerId: String?) {
+        _uiState.update { it.copy(selectedBuyerId = buyerId) }
+    }
+
+    fun onDistrictSelected(districtId: String?) {
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    selectedDistrictId = districtId,
+                    selectedMandalId = null,
+                    selectedVillageId = null,
+                    mandals = emptyList(),
+                    villages = emptyList(),
+                    locationLoading = districtId != null,
+                )
+            }
+            if (districtId == null) return@launch
+            val mandals = locationRepository.listMandals(districtId).getOrDefault(emptyList())
+            _uiState.update { it.copy(mandals = mandals, locationLoading = false) }
+        }
+    }
+
+    fun onMandalSelected(mandalId: String?) {
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    selectedMandalId = mandalId,
+                    selectedVillageId = null,
+                    villages = emptyList(),
+                    locationLoading = mandalId != null,
+                )
+            }
+            if (mandalId == null) return@launch
+            val villages = locationRepository.listVillages(mandalId).getOrDefault(emptyList())
+            _uiState.update { it.copy(villages = villages, locationLoading = false) }
+        }
+    }
+
+    fun onVillageSelected(villageId: String?) {
+        _uiState.update { it.copy(selectedVillageId = villageId) }
     }
 
     fun onBagsChanged(value: String) {
@@ -74,6 +127,31 @@ class ProcurementFormViewModel @Inject constructor(
         }
     }
 
+    fun onMoistureChanged(value: String) {
+        if (isValidDecimal(value)) {
+            _uiState.update { it.copy(moisture = value) }
+        }
+    }
+
+    fun onRateChanged(value: String) {
+        if (isValidDecimal(value)) {
+            _uiState.update { it.copy(rate = value) }
+        }
+    }
+
+    fun onPaymentTermsChanged(value: String) {
+        _uiState.update {
+            it.copy(
+                paymentTerms = value,
+                paymentTermsCustom = if (value == "custom") it.paymentTermsCustom else "",
+            )
+        }
+    }
+
+    fun onPaymentTermsCustomChanged(value: String) {
+        _uiState.update { it.copy(paymentTermsCustom = value) }
+    }
+
     fun save() {
         val state = _uiState.value
         val errors = validate(state)
@@ -84,6 +162,23 @@ class ProcurementFormViewModel @Inject constructor(
 
         val farmer = state.selectedFarmer!!
         val crop = state.selectedCrop!!
+        val villageId = state.effectiveVillageId.orEmpty()
+        if (villageId.isBlank()) {
+            _uiState.update {
+                it.copy(validationErrors = it.validationErrors + ("village" to "required"))
+            }
+            return
+        }
+
+        val extras = ProcurementDraftExtras(
+            buyerId = state.selectedBuyer?.id,
+            buyerName = state.selectedBuyer?.name,
+            paymentTerms = state.paymentTerms.ifBlank { null },
+            paymentTermsCustom = state.paymentTermsCustom.ifBlank { null },
+            moisturePct = state.moisture.ifBlank { null },
+            ratePerQuintal = state.rate.ifBlank { null },
+        )
+        val notes = ProcurementDraftExtrasCodec.mergeIntoNotes("", extras)
 
         viewModelScope.launch {
             _uiState.update { it.copy(isSaving = true, errorMessage = null) }
@@ -93,10 +188,13 @@ class ProcurementFormViewModel @Inject constructor(
                     farmerServerId = farmer.id,
                     cropTypeId = crop.id,
                     cropName = crop.name,
-                    villageId = farmer.villageId,
-                    villageName = farmer.village,
+                    villageId = villageId,
+                    villageName = state.effectiveVillageName.ifBlank { farmer.village },
                     bags = state.bags.toInt(),
                     weight = state.weight.toDouble(),
+                    moisture = state.moisture.toDoubleOrNull() ?: 0.0,
+                    rate = state.rate.toDoubleOrNull() ?: 0.0,
+                    notes = notes,
                 ),
             )
             result.fold(
@@ -132,4 +230,7 @@ class ProcurementFormViewModel @Inject constructor(
         if (value.isEmpty()) return true
         return value.matches(Regex("^\\d*(\\.\\d{0,2})?$"))
     }
+
+    private fun formatDecimal(value: Double): String =
+        if (value % 1.0 == 0.0) value.toInt().toString() else value.toString()
 }

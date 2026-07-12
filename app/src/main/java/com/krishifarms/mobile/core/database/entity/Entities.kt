@@ -19,6 +19,8 @@ data class FarmerEntity(
     val serverId: String? = null,
     val name: String,
     val village: String,
+    @ColumnInfo(name = "village_id")
+    val villageId: String = "",
     val phone: String,
     @ColumnInfo(name = "bank_details")
     val bankDetails: String,

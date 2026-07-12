@@ -60,6 +60,7 @@ class FarmerRepositoryImpl @Inject constructor(
                 serverId = null,
                 name = input.name.trim(),
                 village = input.village.trim(),
+                villageId = input.villageId.trim(),
                 phone = input.phone.trim(),
                 bankDetails = input.bankDetails.trim(),
                 landAcres = input.landAcres,
@@ -91,6 +92,7 @@ class FarmerRepositoryImpl @Inject constructor(
                 serverId = existing.serverId,
                 name = input.name.trim(),
                 village = input.village.trim(),
+                villageId = input.villageId.trim(),
                 phone = input.phone.trim(),
                 bankDetails = input.bankDetails.trim(),
                 landAcres = input.landAcres,
@@ -120,8 +122,13 @@ class FarmerRepositoryImpl @Inject constructor(
         while (page <= totalPages) {
             when (val result = safeApiCall { farmerApi.getFarmers(page = page, pageSize = PAGE_SIZE) }) {
                 is NetworkResult.Success -> {
-                    val payload = result.data
-                    totalPages = payload.totalPages
+                    val payload = result.data.data
+                    totalPages = if (payload.totalPages > 0) {
+                        payload.totalPages
+                    } else {
+                        val total = if (payload.total > 0) payload.total else payload.totalItems
+                        ((total + PAGE_SIZE - 1) / PAGE_SIZE).coerceAtLeast(1)
+                    }
                     payload.items.forEach { dto ->
                         val existing = farmerDao.getById(dto.id)
                             ?: farmerDao.getById("local_${dto.id}")
@@ -136,13 +143,23 @@ class FarmerRepositoryImpl @Inject constructor(
     }
 
     private suspend fun syncSingleFarmer(entity: com.krishifarms.mobile.core.database.entity.FarmerEntity): Resource<Farmer> {
-        val request = FarmerDtos.CreateFarmerRequest(
-            name = entity.name,
-            phone = entity.phone,
-            village = entity.village,
-            bankDetails = entity.bankDetails,
-            landAcres = entity.landAcres,
-            cropTypes = entity.cropTypes.split(",").map { it.trim() }.filter { it.isNotEmpty() },
+        val notes = buildString {
+            if (entity.bankDetails.isNotBlank()) append("Bank: ${entity.bankDetails}")
+            if (entity.cropTypes.isNotBlank()) {
+                if (isNotEmpty()) append(" | ")
+                append("Crops: ${entity.cropTypes}")
+            }
+            if (entity.landAcres > 0) {
+                if (isNotEmpty()) append(" | ")
+                append("Acres: ${entity.landAcres}")
+            }
+        }.ifBlank { null }
+
+        val createRequest = FarmerDtos.CreateFarmerRequest(
+            fullName = entity.name,
+            phonePrimary = entity.phone,
+            villageId = entity.villageId,
+            notes = notes,
         )
 
         return when (entity.sync.syncStatus) {
@@ -151,12 +168,12 @@ class FarmerRepositoryImpl @Inject constructor(
                     val result = safeApiCall {
                         farmerApi.createFarmer(
                             idempotencyKey = entity.id,
-                            request = request,
+                            request = createRequest,
                         )
                     }
                 ) {
                     is NetworkResult.Success -> {
-                        val synced = result.data.toEntity(localId = entity.id)
+                        val synced = result.data.data.toEntity(localId = entity.id)
                         farmerDao.upsert(synced)
                         Resource.Success(synced.toDomain())
                     }
@@ -187,18 +204,16 @@ class FarmerRepositoryImpl @Inject constructor(
                             id = serverId,
                             idempotencyKey = UUID.randomUUID().toString(),
                             request = FarmerDtos.UpdateFarmerRequest(
-                                name = entity.name,
-                                phone = entity.phone,
-                                village = entity.village,
-                                bankDetails = entity.bankDetails,
-                                landAcres = entity.landAcres,
-                                cropTypes = request.cropTypes,
+                                fullName = entity.name,
+                                phonePrimary = entity.phone,
+                                villageId = entity.villageId.ifBlank { null },
+                                notes = notes,
                             ),
                         )
                     }
                 ) {
                     is NetworkResult.Success -> {
-                        val synced = result.data.toEntity(localId = entity.id)
+                        val synced = result.data.data.toEntity(localId = entity.id)
                         farmerDao.upsert(synced)
                         Resource.Success(synced.toDomain())
                     }

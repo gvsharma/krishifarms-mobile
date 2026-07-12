@@ -15,14 +15,12 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -37,6 +35,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.krishifarms.mobile.R
+import com.krishifarms.mobile.core.ui.components.KfPrimaryButton
+import com.krishifarms.mobile.core.ui.components.KfTextField
+import com.krishifarms.mobile.core.ui.components.LocationCascade
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -94,52 +95,68 @@ fun FarmerFormScreen(
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    OutlinedTextField(
+                    KfTextField(
                         value = uiState.name,
                         onValueChange = viewModel::onNameChange,
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text(stringResource(R.string.farmer_field_name)) },
+                        label = stringResource(R.string.farmer_field_name),
                         isError = uiState.nameError != null,
                         supportingText = uiState.nameError?.let { { Text(fieldErrorText(it)) } },
-                        singleLine = true,
                     )
-                    OutlinedTextField(
-                        value = uiState.village,
-                        onValueChange = viewModel::onVillageChange,
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text(stringResource(R.string.farmer_field_village)) },
-                        isError = uiState.villageError != null,
-                        supportingText = uiState.villageError?.let { { Text(fieldErrorText(it)) } },
-                        singleLine = true,
+
+                    Text(
+                        text = stringResource(R.string.farmer_field_village),
+                        style = MaterialTheme.typography.labelLarge,
                     )
-                    OutlinedTextField(
+                    LocationCascade(
+                        districts = uiState.districts,
+                        mandals = uiState.mandals,
+                        villages = uiState.villages,
+                        selectedDistrictId = uiState.selectedDistrictId,
+                        selectedMandalId = uiState.selectedMandalId,
+                        selectedVillageId = uiState.selectedVillageId ?: uiState.villageId.ifBlank { null },
+                        onDistrictSelected = viewModel::onDistrictSelected,
+                        onMandalSelected = viewModel::onMandalSelected,
+                        onVillageSelected = viewModel::onVillageSelected,
+                        loading = uiState.locationLoading,
+                    )
+                    if (uiState.villageError != null) {
+                        Text(
+                            text = fieldErrorText(uiState.villageError!!),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                    if (isEdit && uiState.village.isNotBlank() && uiState.selectedDistrictId == null) {
+                        Text(
+                            text = uiState.village,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+
+                    KfTextField(
                         value = uiState.phone,
                         onValueChange = viewModel::onPhoneChange,
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text(stringResource(R.string.farmer_field_phone)) },
+                        label = stringResource(R.string.farmer_field_phone),
                         isError = uiState.phoneError != null,
                         supportingText = uiState.phoneError?.let { { Text(fieldErrorText(it)) } },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                        singleLine = true,
                     )
-                    OutlinedTextField(
+                    KfTextField(
                         value = uiState.bankDetails,
                         onValueChange = viewModel::onBankDetailsChange,
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text(stringResource(R.string.farmer_field_bank_details)) },
+                        label = stringResource(R.string.farmer_field_bank_details),
                         isError = uiState.bankDetailsError != null,
                         supportingText = uiState.bankDetailsError?.let { { Text(fieldErrorText(it)) } },
-                        minLines = 2,
+                        singleLine = false,
                     )
-                    OutlinedTextField(
+                    KfTextField(
                         value = uiState.landAcres,
                         onValueChange = viewModel::onLandAcresChange,
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text(stringResource(R.string.farmer_field_land_acres)) },
+                        label = stringResource(R.string.farmer_field_land_acres),
                         isError = uiState.landAcresError != null,
                         supportingText = uiState.landAcresError?.let { { Text(fieldErrorText(it)) } },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        singleLine = true,
                     )
 
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -178,20 +195,15 @@ fun FarmerFormScreen(
 
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    Button(
-                        onClick = viewModel::save,
-                        modifier = Modifier.fillMaxWidth(),
-                        enabled = !uiState.isSaving,
-                    ) {
-                        if (uiState.isSaving) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.height(20.dp),
-                                strokeWidth = 2.dp,
-                            )
+                    KfPrimaryButton(
+                        text = if (uiState.isSaving) {
+                            stringResource(R.string.common_saving)
                         } else {
-                            Text(stringResource(R.string.common_save))
-                        }
-                    }
+                            stringResource(R.string.common_save)
+                        },
+                        onClick = viewModel::save,
+                        enabled = !uiState.isSaving,
+                    )
                 }
             }
         }

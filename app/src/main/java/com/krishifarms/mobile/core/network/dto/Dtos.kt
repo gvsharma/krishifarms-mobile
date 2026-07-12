@@ -54,6 +54,7 @@ object FarmerDtos {
         val items: List<FarmerDto>,
         val page: Int = 1,
         @SerialName("page_size") val pageSize: Int = 50,
+        val total: Int = 0,
         @SerialName("total_items") val totalItems: Int = 0,
         @SerialName("total_pages") val totalPages: Int = 1,
     )
@@ -61,33 +62,36 @@ object FarmerDtos {
     @Serializable
     data class FarmerDto(
         val id: String,
-        val name: String,
-        val phone: String,
-        val village: String,
-        @SerialName("bank_details") val bankDetails: String,
-        @SerialName("land_acres") val landAcres: Double,
-        @SerialName("crop_types") val cropTypes: List<String>,
-        @SerialName("updated_at") val updatedAt: Long,
+        @SerialName("full_name") val fullName: String = "",
+        @SerialName("phone_primary") val phonePrimary: String = "",
+        @SerialName("village_id") val villageId: String = "",
+        @SerialName("village_name") val villageName: String? = null,
+        @SerialName("farmer_code") val farmerCode: String = "",
+        val status: String = "active",
+        // Legacy local-only fields (defaults when CRM response omits them)
+        val name: String = "",
+        val phone: String = "",
+        val village: String = "",
+        @SerialName("bank_details") val bankDetails: String = "",
+        @SerialName("land_acres") val landAcres: Double = 0.0,
+        @SerialName("crop_types") val cropTypes: List<String> = emptyList(),
+        @SerialName("updated_at") val updatedAt: Long = 0L,
     )
 
     @Serializable
     data class CreateFarmerRequest(
-        val name: String,
-        val phone: String,
-        val village: String,
-        @SerialName("bank_details") val bankDetails: String,
-        @SerialName("land_acres") val landAcres: Double,
-        @SerialName("crop_types") val cropTypes: List<String>,
+        @SerialName("full_name") val fullName: String,
+        @SerialName("phone_primary") val phonePrimary: String,
+        @SerialName("village_id") val villageId: String,
+        val notes: String? = null,
     )
 
     @Serializable
     data class UpdateFarmerRequest(
-        val name: String,
-        val phone: String,
-        val village: String,
-        @SerialName("bank_details") val bankDetails: String,
-        @SerialName("land_acres") val landAcres: Double,
-        @SerialName("crop_types") val cropTypes: List<String>,
+        @SerialName("full_name") val fullName: String? = null,
+        @SerialName("phone_primary") val phonePrimary: String? = null,
+        @SerialName("village_id") val villageId: String? = null,
+        val notes: String? = null,
     )
 }
 

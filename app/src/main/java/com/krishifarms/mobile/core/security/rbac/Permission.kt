@@ -69,6 +69,10 @@ enum class Permission(val code: String) {
     COMMENT_CREATE("COMMENT_CREATE"),
     TAG_VIEW("TAG_VIEW"),
     TAG_MANAGE("TAG_MANAGE"),
+
+    FIELD_SERVICE_VIEW("FIELD_SERVICE_VIEW"),
+    FIELD_SERVICE_CREATE("FIELD_SERVICE_CREATE"),
+    FIELD_SERVICE_UPDATE("FIELD_SERVICE_UPDATE"),
     ;
 
     companion object {

@@ -19,10 +19,10 @@ Complete deployment checklist for publishing **KrishiFarms Mobile** (`com.krishi
 | **Firebase project** | `krishifarms-prod` | `app/google-services.json` present |
 | **Auth** | Firebase Phone OTP → `POST /auth/firebase-login` → CRM JWT | |
 | **Push** | FCM → `POST /devices/push-tokens` | `KrishiFirebaseMessagingService` |
-| **Release signing** | **Not configured** | `bundleRelease` succeeds but signs with **debug** keystore |
-| **Release keystore in repo** | **None** | `*.jks` / `*.keystore` gitignored |
-| **Privacy policy URL** | **Not published** | Required before production |
-| **Store listing assets** | **Not in repo** | Screenshots, feature graphic, 512 icon missing |
+| **Release signing** | **Configured** when `keystore.properties` exists | Upload key at `~/.krishifarms/`; see §2 |
+| **Release keystore in repo** | **None** | `*.jks` / `*.keystore` / `keystore.properties` gitignored |
+| **Privacy policy** | Draft HTML in `docs/store-assets/privacy-policy.html` | Host on HTTPS; set URL in Play Console |
+| **Store listing assets** | Draft in `docs/store-assets/` | Icon, feature graphic, 2 phone screenshots |
 
 ---
 
@@ -34,8 +34,8 @@ Complete these **before** creating the Play Console app entry or uploading an AA
 
 - [ ] **Google Play Console** developer account ($25 one-time registration fee)
 - [ ] **Google account** with org admin access for KrishiFarms
-- [ ] **Firebase Blaze plan** on `krishifarms-prod` if using **production** Firebase Phone Auth SMS (Spark free tier has strict SMS limits; Blaze required for reliable OTP at scale)
-- [ ] **Backend production** reachable from Play-distributed builds (verify EC2/Vercel URL, TLS, Firebase service account on server)
+- [ ] **Backend production** reachable from Play-distributed builds (verify API URL, TLS)
+- [ ] **Firebase Blaze** — **not required** if you are not using Firebase Phone Auth SMS OTP at scale (current plan: skip OTP / use existing auth path)
 
 ### Legal & policy
 
@@ -88,9 +88,27 @@ Host the policy on a stable URL, e.g. `https://krishifarms.com/privacy` or a Not
 
 ### Current state
 
-`app/build.gradle.kts` has **no `signingConfigs` block**. Running `./gradlew bundleRelease` produces a signed AAB using the **debug keystore**, which **cannot** be used for Play Store production uploads (except ephemeral internal experiments).
+Release signing is wired in `app/build.gradle.kts` via gitignored `keystore.properties`.
 
-### Step 1 — Create upload keystore (one-time, keep offline backup)
+Local upload keystore (this machine):
+
+- File: `~/.krishifarms/krishifarms-release.keystore`
+- Alias: `krishifarms-upload`
+- Password file (chmod 600): `~/.krishifarms/keystore.pass.txt`
+- Project pointer: `keystore.properties` (gitignored)
+
+**Back up** the keystore + password into a password manager / offline drive. Losing the upload key blocks Play updates until you request an upload-key reset.
+
+Upload-key fingerprints (already added to Firebase Android app `com.krishifarms.mobile`):
+
+```
+SHA-1:   C7:37:F4:25:32:AA:DB:29:48:8B:55:ED:07:02:3A:C7:63:72:4F:5F
+SHA-256: 69:D4:87:92:14:B7:BA:61:76:E0:A9:D7:EF:60:DB:CC:9B:08:7C:EA:FA:96:C2:AA:7F:61:6A:4A:6C:46:19:D7
+```
+
+After the first Play upload, also add Play Console → App signing certificate SHA-1/SHA-256 to Firebase.
+
+### Step 1 — Create upload keystore (other machines / teammates)
 
 Run locally (adjust alias/path as needed):
 
@@ -461,24 +479,21 @@ Priority-ordered blockers and recommendations from code review:
 
 | # | Issue | Action |
 |---|-------|--------|
-| 1 | **No release signing config** | Implement §2; never upload debug-signed AAB to production |
-| 2 | **Release SHA not in Firebase** | Add upload + Play app signing fingerprints |
-| 3 | **No privacy policy URL** | Publish policy; link in Play Console |
-| 4 | **Placeholder launcher icon** | Replace `ic_launcher_foreground.xml` + create 512×512 Play icon |
-| 5 | **No store screenshots / feature graphic** | Capture from release build (EN + TE) |
-| 6 | **Firebase SMS billing** | Confirm Blaze plan for production OTP volume |
+| 1 | **Privacy policy must be a public HTTPS URL** | Host `docs/store-assets/privacy-policy.html` (see that folder’s README) |
+| 2 | **Play listing still needs Console upload** | Upload assets from `docs/store-assets/` |
+| 3 | **After first AAB upload** | Add Play **App signing** SHA fingerprints to Firebase |
+| 4 | **Placeholder in-app launcher vector** | Optional: replace `ic_launcher_foreground.xml` with final brand mark |
 
 ### Strongly recommended
 
 | # | Issue | Action |
 |---|-------|--------|
-| 7 | **API URL** | Release and debug both point to `krishifarms-backend.vercel.app` — confirm this is intentional production endpoint or split staging/production in `build.gradle.kts` |
-| 8 | **README still says "not Play Store"** | Update after first successful track publish |
-| 9 | **OTP test numbers** | No hardcoded OTP bypass found ✅ — keep disabled; use Firebase test phone numbers only in dev |
-| 10 | **ProGuard** | Enabled ✅ — run release smoke test on real device after R8 minify |
-| 11 | **RBAC strict mode** | Release `RBAC_STRICT_MODE=true` ✅ — verify test users have permissions seeded server-side |
-| 12 | **Notification permission** | Test Android 13+ prompt on first login/settings path |
-| 13 | **Backup rules** | Review `backup_rules.xml` / `data_extraction_rules.xml` — ensure tokens excluded from cloud backup if policy requires |
+| 5 | **API URL** | Release and debug both point to `krishifarms-backend.vercel.app` — confirm intentional |
+| 6 | **Real device screenshots** | Replace marketing mocks before Production if possible |
+| 7 | **ProGuard** | Enabled ✅ — smoke-test release build on a real device |
+| 8 | **RBAC strict mode** | Release `RBAC_STRICT_MODE=true` ✅ — seed permissions for testers |
+| 9 | **Notification permission** | Test Android 13+ prompt |
+| 10 | **Backup rules** | Review token exclusion from cloud backup if policy requires |
 
 ### Verified OK (no action required)
 

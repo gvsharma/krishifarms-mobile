@@ -14,12 +14,17 @@ import com.krishifarms.mobile.core.sync.domain.SyncEntityType
 import com.krishifarms.mobile.core.sync.domain.SyncOperationType
 import com.krishifarms.mobile.feature.procurement.data.mapper.toDomain
 import com.krishifarms.mobile.feature.procurement.data.mapper.toEntity
+import com.krishifarms.mobile.feature.admin.data.remote.AdminApi
 import com.krishifarms.mobile.feature.procurement.data.remote.ProcurementApi
 import com.krishifarms.mobile.feature.procurement.data.remote.dto.CreateProcurementRequest
+import com.krishifarms.mobile.feature.procurement.data.remote.dto.ReasonRequest
+import com.krishifarms.mobile.feature.procurement.data.remote.dto.WeighmentRequest
+import com.krishifarms.mobile.feature.procurement.domain.model.BuyerOption
 import com.krishifarms.mobile.feature.procurement.domain.model.CropTypeOption
 import com.krishifarms.mobile.feature.procurement.domain.model.FarmerOption
 import com.krishifarms.mobile.feature.procurement.domain.model.Procurement
 import com.krishifarms.mobile.feature.procurement.domain.repository.CreateProcurementInput
+import com.krishifarms.mobile.feature.procurement.domain.repository.ProcurementReferenceData
 import com.krishifarms.mobile.feature.procurement.domain.repository.ProcurementRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,6 +40,7 @@ class ProcurementRepositoryImpl @Inject constructor(
     private val procurementDao: ProcurementDao,
     private val farmerDao: FarmerDao,
     private val procurementApi: ProcurementApi,
+    private val adminApi: AdminApi,
     private val networkMonitor: NetworkMonitor,
     private val dispatchers: DispatcherProvider,
     private val offlineSyncEngine: OfflineSyncEngine,
@@ -59,11 +65,12 @@ class ProcurementRepositoryImpl @Inject constructor(
 
     override fun observeFarmerOptions(): Flow<List<FarmerOption>> = referenceFarmers
 
-    override suspend fun loadReferenceData(): Result<Pair<List<FarmerOption>, List<CropTypeOption>>> =
+    override suspend fun loadReferenceData(): Result<ProcurementReferenceData> =
         withContext(dispatchers.io) {
             runCatching {
                 val farmersResult = safeApiCall { procurementApi.getFarmers() }
                 val cropsResult = safeApiCall { procurementApi.getCropTypes() }
+                val buyersResult = safeApiCall { adminApi.listBuyers(pageSize = 100) }
 
                 val farmers = when (farmersResult) {
                     is com.krishifarms.mobile.core.network.NetworkResult.Success ->
@@ -82,14 +89,28 @@ class ProcurementRepositoryImpl @Inject constructor(
                     is com.krishifarms.mobile.core.network.NetworkResult.Success ->
                         cropsResult.data.data.items
                             .filter { it.isActive }
-                            .map { CropTypeOption(id = it.id, name = it.name) }
+                            .map {
+                                CropTypeOption(
+                                    id = it.id,
+                                    name = it.name,
+                                    defaultMoisturePct = it.defaultMoisturePct,
+                                )
+                            }
+                    else -> emptyList()
+                }
+
+                val buyers = when (buyersResult) {
+                    is com.krishifarms.mobile.core.network.NetworkResult.Success ->
+                        buyersResult.data.data.items
+                            .filter { it.isActive }
+                            .map { BuyerOption(id = it.id, name = it.name) }
                     else -> emptyList()
                 }
 
                 if (farmers.isNotEmpty()) {
                     referenceFarmers.value = farmers
                 }
-                farmers to crops
+                ProcurementReferenceData(farmers = farmers, crops = crops, buyers = buyers)
             }
         }
 
@@ -108,8 +129,8 @@ class ProcurementRepositoryImpl @Inject constructor(
                     village = input.villageName,
                     bags = input.bags,
                     weight = input.weight,
-                    moisture = 0.0,
-                    rate = 0.0,
+                    moisture = input.moisture,
+                    rate = input.rate,
                     deductions = 0.0,
                     netAmount = 0.0,
                     status = "draft",
@@ -132,7 +153,7 @@ class ProcurementRepositoryImpl @Inject constructor(
                     villageId = input.villageId,
                     procurementDate = procurementDate,
                     bagCount = input.bags,
-                    notes = null,
+                    notes = input.notes,
                 )
 
                 offlineSyncEngine.enqueue(
@@ -171,6 +192,118 @@ class ProcurementRepositoryImpl @Inject constructor(
         withContext(dispatchers.io) {
             offlineSyncEngine.processQueue()
         }
+    }
+
+    override suspend fun submitProcurement(id: String): Result<Unit> =
+        withContext(dispatchers.io) {
+            runCatching {
+                val (serverId, date, existing) = requireSynced(id)
+                when (val result = safeApiCall { procurementApi.submitProcurement(serverId, date) }) {
+                    is com.krishifarms.mobile.core.network.NetworkResult.Success ->
+                        procurementDao.upsert(result.data.data.toEntity(existing))
+                    is com.krishifarms.mobile.core.network.NetworkResult.Error ->
+                        error(result.message)
+                }
+            }
+        }
+
+    override suspend fun recordWeighment(
+        id: String,
+        grossWeightKg: Double,
+        tareWeightKg: Double,
+        moisturePct: Double?,
+        bagCount: Int?,
+    ): Result<Unit> =
+        withContext(dispatchers.io) {
+            runCatching {
+                val (serverId, date, existing) = requireSynced(id)
+                when (
+                    val result = safeApiCall {
+                        procurementApi.recordWeighment(
+                            serverId,
+                            date,
+                            WeighmentRequest(
+                                grossWeightKg = grossWeightKg,
+                                tareWeightKg = tareWeightKg,
+                                moisturePct = moisturePct,
+                                bagCount = bagCount,
+                            ),
+                        )
+                    }
+                ) {
+                    is com.krishifarms.mobile.core.network.NetworkResult.Success ->
+                        procurementDao.upsert(result.data.data.toEntity(existing))
+                    is com.krishifarms.mobile.core.network.NetworkResult.Error ->
+                        error(result.message)
+                }
+            }
+        }
+
+    override suspend fun applyPrice(id: String): Result<Unit> =
+        withContext(dispatchers.io) {
+            runCatching {
+                val (serverId, date, existing) = requireSynced(id)
+                when (val result = safeApiCall { procurementApi.applyPrice(serverId, date) }) {
+                    is com.krishifarms.mobile.core.network.NetworkResult.Success ->
+                        procurementDao.upsert(result.data.data.toEntity(existing))
+                    is com.krishifarms.mobile.core.network.NetworkResult.Error ->
+                        error(result.message)
+                }
+            }
+        }
+
+    override suspend fun confirmProcurement(id: String): Result<Unit> =
+        withContext(dispatchers.io) {
+            runCatching {
+                val (serverId, date, existing) = requireSynced(id)
+                when (val result = safeApiCall { procurementApi.confirmProcurement(serverId, date) }) {
+                    is com.krishifarms.mobile.core.network.NetworkResult.Success ->
+                        procurementDao.upsert(result.data.data.toEntity(existing))
+                    is com.krishifarms.mobile.core.network.NetworkResult.Error ->
+                        error(result.message)
+                }
+            }
+        }
+
+    override suspend fun cancelProcurement(id: String, reason: String): Result<Unit> =
+        withContext(dispatchers.io) {
+            runCatching {
+                val (serverId, date, existing) = requireSynced(id)
+                when (
+                    val result = safeApiCall {
+                        procurementApi.cancelProcurement(serverId, date, ReasonRequest(reason))
+                    }
+                ) {
+                    is com.krishifarms.mobile.core.network.NetworkResult.Success ->
+                        procurementDao.upsert(result.data.data.toEntity(existing))
+                    is com.krishifarms.mobile.core.network.NetworkResult.Error ->
+                        error(result.message)
+                }
+            }
+        }
+
+    override suspend fun reverseProcurement(id: String, reason: String): Result<Unit> =
+        withContext(dispatchers.io) {
+            runCatching {
+                val (serverId, date, existing) = requireSynced(id)
+                when (
+                    val result = safeApiCall {
+                        procurementApi.reverseProcurement(serverId, date, ReasonRequest(reason))
+                    }
+                ) {
+                    is com.krishifarms.mobile.core.network.NetworkResult.Success ->
+                        procurementDao.upsert(result.data.data.toEntity(existing))
+                    is com.krishifarms.mobile.core.network.NetworkResult.Error ->
+                        error(result.message)
+                }
+            }
+        }
+
+    private suspend fun requireSynced(id: String): Triple<String, String, ProcurementEntity> {
+        val entity = procurementDao.getById(id) ?: error("Procurement not found")
+        val serverId = entity.serverId ?: error("Sync procurement before workflow actions")
+        val date = entity.procurementDate ?: LocalDate.now().toString()
+        return Triple(serverId, date, entity)
     }
 
     companion object {
