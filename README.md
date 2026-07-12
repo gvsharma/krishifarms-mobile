@@ -4,6 +4,8 @@ Internal Android CRM for KrishiFarms field and office operations — farmer mana
 
 > **🤖 AI agents (Cursor, Copilot, etc.):** Start every session with **[docs/AGENTS.md](docs/AGENTS.md)** — session checklist, repository map, module status, implementation patterns, and documentation maintenance contract.
 
+> **CRM parity:** Master-data admin (villages, crops, prices, buyers, agents, vehicle types, activity types, expense categories, payment modes, users) lives on the CRM web app + `/api/v1` — see backend `docs/modules/ANDROID_CRM_PARITY.md`. Prefer API lookups over hardcoded enums when wiring new mobile forms.
+
 > **Audience:** Engineers and agentic IDEs starting a new session on this repo.
 
 ---
@@ -67,14 +69,24 @@ Designed for 3–10 users initially, scaling to 100+ without architectural rewor
 
 Per-module CRUD endpoints follow REST conventions: `/farmers`, `/procurements`, `/expenses`, `/workers`, etc.
 
-### Firebase (phone OTP only)
+### Firebase (phone OTP + FCM)
 
 | Item | Value |
 |------|--------|
 | **Project** | `krishifarms-prod` |
 | **Config file** | `app/google-services.json` (from Firebase Console) |
 | **Sign-in method** | Authentication → Phone (enabled) |
-| **Backend verify** | EC2 needs `FIREBASE_PROJECT_ID=krishifarms-prod` + service account JSON |
+| **Push** | Cloud Messaging (FCM) — `firebase-messaging`; tokens → `POST /devices/push-tokens` |
+| **Backend verify / send** | EC2 needs `FIREBASE_PROJECT_ID=krishifarms-prod` + service account JSON (same SA for Auth + FCM) |
+
+#### Firebase Console checklist (FCM)
+
+1. Open [Firebase Console](https://console.firebase.google.com/) → **krishifarms-prod**
+2. Confirm Android app `com.krishifarms.mobile` exists with debug SHA-1 / SHA-256
+3. Ship `app/google-services.json`; **Cloud Messaging** enabled (no Firestore required)
+4. Backend sends FCM HTTP v1 with data: `type` = `procurement` | `farmer_comment` | `document` (+ `id` / `farmer_id` / `status`)
+5. After install, grant **Notifications** (Android 13+); app registers via `POST /devices/push-tokens` on CRM login and revokes on logout
+6. Notification channel `crm_events`; tap extras stored in `PendingDeepLinkStore`
 
 Add your **debug SHA-1** in Firebase Console (Project settings → Android app) for OTP on dev builds:
 
@@ -149,7 +161,9 @@ krishifarms-mobile/
 | `feature/worker` | Workers, work orders, attendance, repositories |
 | `feature/document` | Document list, CameraX capture, upload, preview |
 | `feature/comments` | Universal comment thread — `CommentApi`, `CommentThread`, farmer detail embed |
-| `feature/settings` | Settings shell — profile, role, logout, sync debug link |
+| `feature/settings` | Settings — profile, language, device info, sessions, logout, sync debug |
+| `feature/devices` | FCM push token register/revoke (`DevicesApi`) |
+| `feature/users` | `UsersApi` — `PATCH /users/me`, sessions list/revoke |
 
 Each feature follows: `data/` → `domain/` → `presentation/` → `di/` → `navigation/` (when wired).
 
@@ -177,9 +191,10 @@ Status reflects **code completeness** and **navigation wiring** in `MainNavGraph
 | **Collections** | ❌ | stub | 2 | Fast-entry — P0 Phase 2 |
 | **Farmer payments / Payments** | ❌ / 🔶 | stub | 2–3 | Payments entity exists |
 | **Vehicles / Trips / Assets / Rentals** | ❌ | stub | 4 | Fleet hub |
-| **Settings** | ✅ | ✅ | 1 | Profile, role, logout, sync debug link — `SettingsScreen` |
+| **Settings** | ✅ | ✅ | 1 | Profile, roles, language (EN/TE), device details, sessions, logout |
 | **Sync status UI** | ✅ | ✅ | 1 | `SyncDebugScreen` at `Routes.SYNC` |
-| **Global search / Biometric / FCM** | ❌ | — | 2–4 | See product architecture doc |
+| **FCM / Push** | ✅ | — | 1 | `KrishiFirebaseMessagingService` + `DevicesApi`; EN/TE Settings + More hub |
+| **Global search / Biometric** | ❌ | — | 2–4 | See product architecture doc |
 
 Legend: ✅ complete · 🔶 partial · ❌ not started / stub only
 

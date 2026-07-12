@@ -58,6 +58,13 @@
     <!-- Dashboard -->
     <string name="dashboard_title">Dashboard</string>
     <string name="dashboard_welcome">Welcome to KrishiFarms CRM</string>
+    <string name="dashboard_home_tagline">Your farm operations at a glance</string>
+    <string name="dashboard_greeting_morning">Good morning</string>
+    <string name="dashboard_greeting_afternoon">Good afternoon</string>
+    <string name="dashboard_greeting_evening">Good evening</string>
+    <string name="dashboard_greeting_named">%1$s, %2$s</string>
+    <string name="dashboard_quick_actions">Quick actions</string>
+    <string name="dashboard_summary_section">Today\'s summary</string>
     <string name="dashboard_last_updated">Last updated: %1$s</string>
     <string name="dashboard_cached_data">Cached data</string>
     <string name="dashboard_empty_title">No dashboard data yet</string>
@@ -70,6 +77,12 @@
     <string name="dashboard_card_worker_attendance">Worker Attendance</string>
     <string name="dashboard_card_active_rentals">Active Rentals</string>
     <string name="logout_button">Logout</string>
+
+    <!-- More hub -->
+    <string name="more_title">More</string>
+    <string name="more_subtitle">All modules in one place</string>
+    <string name="more_empty">No modules available for your role.</string>
+    <string name="drawer_all_modules">All modules</string>
 
     <!-- Common -->
     <string name="common_loading">Loading…</string>
@@ -205,17 +218,37 @@
     <string name="settings_subtitle">App preferences and language</string>
     <string name="settings_profile_section">Profile</string>
     <string name="settings_app_section">App</string>
+    <string name="settings_language_section">Language</string>
+    <string name="settings_language_subtitle">Choose English or Telugu for the app</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_telugu">తెలుగు</string>
+    <string name="settings_this_device_section">This device</string>
+    <string name="settings_sessions_section">Device logins</string>
+    <string name="settings_sessions_subtitle">Active sessions tied to refresh tokens</string>
+    <string name="settings_sessions_refresh">Refresh</string>
+    <string name="settings_sessions_empty">No active sessions found</string>
+    <string name="settings_session_this_device">This device</string>
+    <string name="settings_session_unknown_device">Unknown device</string>
+    <string name="settings_session_created_at">Signed in: %1$s</string>
+    <string name="settings_session_revoke">Revoke session</string>
     <string name="settings_field_name">Name</string>
     <string name="settings_field_mobile">Mobile</string>
     <string name="settings_field_email">Email</string>
     <string name="settings_field_role">Role</string>
-    <string name="settings_field_version">Version</string>
+    <string name="settings_field_version">App version</string>
     <string name="settings_field_device_id">Device ID</string>
+    <string name="settings_field_device_model">Device model</string>
+    <string name="settings_field_android_version">Android version</string>
+    <string name="settings_value_unknown">Unknown</string>
     <string name="settings_profile_unknown">Unknown user</string>
     <string name="settings_role_label">Role: %1$s</string>
     <string name="settings_sync_debug">Sync debug</string>
     <string name="settings_sync_debug_subtitle">Review pending offline operations</string>
     <string name="settings_open_sync_debug">Open sync center</string>
+    <string name="notification_channel_crm_name">CRM alerts</string>
+    <string name="notification_channel_crm_description">Procurement, comments, and document updates</string>
+    <string name="notification_default_title">KrishiFarms</string>
+    <string name="notification_default_body">You have a new update</string>
     <string name="comments_title">Comments</string>
     <string name="comments_empty">No comments yet. Add the first note below.</string>
     <string name="comments_input_hint">Add a comment…</string>

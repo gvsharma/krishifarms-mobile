@@ -7,4 +7,5 @@ data class User(
     val email: String?,
     val role: String?,
     val villageId: String? = null,
+    val preferredLocale: String? = null,
 )

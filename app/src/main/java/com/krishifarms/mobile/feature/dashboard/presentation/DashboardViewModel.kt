@@ -76,6 +76,8 @@ class DashboardViewModel @Inject constructor(
     private val _uiState = MutableStateFlow<DashboardUiState>(DashboardUiState.Loading)
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
 
+    val session = sessionManager.session
+
     init {
         dashboardRepository.observeSummary()
             .onEach { summary ->

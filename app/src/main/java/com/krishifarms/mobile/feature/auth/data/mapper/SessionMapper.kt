@@ -100,5 +100,6 @@ class SessionMapper @Inject constructor(
         email = email,
         role = role,
         villageId = villageId,
+        preferredLocale = preferredLocale,
     )
 }

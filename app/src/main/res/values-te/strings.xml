@@ -58,6 +58,13 @@
     <!-- Dashboard -->
     <string name="dashboard_title">డాష్‌బోర్డ్</string>
     <string name="dashboard_welcome">KrishiFarms CRM కు స్వాగతం</string>
+    <string name="dashboard_home_tagline">మీ వ్యవసాయ కార్యకలాపాలు ఒక చూపులో</string>
+    <string name="dashboard_greeting_morning">శుభోదయం</string>
+    <string name="dashboard_greeting_afternoon">శుభ మధ్యాహ్నం</string>
+    <string name="dashboard_greeting_evening">శుభ సాయంత్రం</string>
+    <string name="dashboard_greeting_named">%1$s, %2$s</string>
+    <string name="dashboard_quick_actions">త్వరిత చర్యలు</string>
+    <string name="dashboard_summary_section">నేటి సారాంశం</string>
     <string name="dashboard_last_updated">చివరిగా నవీకరించబడింది: %1$s</string>
     <string name="dashboard_cached_data">కాష్ డేటా</string>
     <string name="dashboard_empty_title">ఇంకా డాష్‌బోర్డ్ డేటా లేదు</string>
@@ -70,6 +77,12 @@
     <string name="dashboard_card_worker_attendance">కార్మిక హాజరు</string>
     <string name="dashboard_card_active_rentals">సక్రియ అద్దెలు</string>
     <string name="logout_button">లాగ్ అవుట్</string>
+
+    <!-- More hub -->
+    <string name="more_title">మరిన్ని</string>
+    <string name="more_subtitle">అన్ని మాడ్యూల్‌లు ఒకే చోట</string>
+    <string name="more_empty">మీ పాత్రకు మాడ్యూల్‌లు అందుబాటులో లేవు.</string>
+    <string name="drawer_all_modules">అన్ని మాడ్యూల్‌లు</string>
 
     <!-- Common -->
     <string name="common_loading">లోడ్ అవుతోంది…</string>
@@ -194,17 +207,37 @@
     <string name="settings_subtitle">యాప్ ప్రాధాన్యతలు మరియు భాష</string>
     <string name="settings_profile_section">ప్రొఫైల్</string>
     <string name="settings_app_section">యాప్</string>
+    <string name="settings_language_section">భాష</string>
+    <string name="settings_language_subtitle">యాప్ కోసం ఇంగ్లీష్ లేదా తెలుగు ఎంచుకోండి</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_telugu">తెలుగు</string>
+    <string name="settings_this_device_section">ఈ పరికరం</string>
+    <string name="settings_sessions_section">పరికర లాగిన్‌లు</string>
+    <string name="settings_sessions_subtitle">రిఫ్రెష్ టోకెన్‌లకు లింక్ అయిన సక్రియ సెషన్‌లు</string>
+    <string name="settings_sessions_refresh">రిఫ్రెష్</string>
+    <string name="settings_sessions_empty">సక్రియ సెషన్‌లు కనుగొనబడలేదు</string>
+    <string name="settings_session_this_device">ఈ పరికరం</string>
+    <string name="settings_session_unknown_device">తెలియని పరికరం</string>
+    <string name="settings_session_created_at">సైన్ ఇన్: %1$s</string>
+    <string name="settings_session_revoke">సెషన్ రద్దు చేయండి</string>
     <string name="settings_field_name">పేరు</string>
     <string name="settings_field_mobile">మొబైల్</string>
     <string name="settings_field_email">ఇమెయిల్</string>
     <string name="settings_field_role">పాత్ర</string>
-    <string name="settings_field_version">వెర్షన్</string>
+    <string name="settings_field_version">యాప్ వెర్షన్</string>
     <string name="settings_field_device_id">డివైస్ ID</string>
+    <string name="settings_field_device_model">పరికర మోడల్</string>
+    <string name="settings_field_android_version">ఆండ్రాయిడ్ వెర్షన్</string>
+    <string name="settings_value_unknown">తెలియదు</string>
     <string name="settings_profile_unknown">తెలియని వినియోగదారు</string>
     <string name="settings_role_label">పాత్ర: %1$s</string>
     <string name="settings_sync_debug">సమకాలీకరణ డీబగ్</string>
     <string name="settings_sync_debug_subtitle">పెండింగ్ ఆఫ్‌లైన్ ఆపరేషన్‌లను సమీక్షించండి</string>
     <string name="settings_open_sync_debug">సమకాలీకరణ కేంద్రాన్ని తెరవండి</string>
+    <string name="notification_channel_crm_name">CRM హెచ్చరికలు</string>
+    <string name="notification_channel_crm_description">సేకరణ, వ్యాఖ్యలు మరియు పత్రాల నవీకరణలు</string>
+    <string name="notification_default_title">కృషి ఫార్మ్స్</string>
+    <string name="notification_default_body">మీకు కొత్త నవీకరణ ఉంది</string>
     <string name="comments_title">వ్యాఖ్యలు</string>
     <string name="comments_empty">ఇంకా వ్యాఖ్యలు లేవు. క్రింద మొదటి నోట్ జోడించండి.</string>
     <string name="comments_input_hint">వ్యాఖ్య జోడించండి…</string>
