@@ -66,6 +66,7 @@ object Routes {
     const val VEHICLE_TRIPS = "vehicle_trips"
     const val ASSETS = "assets"
     const val RENTALS = "rentals"
+    const val FIELD_SERVICES = "field_services"
     const val DOCUMENTS = "documents"
     const val MORE = "more"
     const val ADMIN = "admin"

@@ -6,6 +6,7 @@ import com.krishifarms.mobile.feature.procurement.data.remote.dto.CropTypeListDa
 import com.krishifarms.mobile.feature.procurement.data.remote.dto.FarmerListData
 import com.krishifarms.mobile.feature.procurement.data.remote.dto.ProcurementDto
 import com.krishifarms.mobile.feature.procurement.data.remote.dto.ProcurementListData
+import com.krishifarms.mobile.feature.procurement.data.remote.dto.ReasonRequest
 import com.krishifarms.mobile.feature.procurement.data.remote.dto.WeighmentRequest
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -56,6 +57,20 @@ interface ProcurementApi {
     suspend fun confirmProcurement(
         @Path("id") id: String,
         @Query("procurement_date") procurementDate: String,
+    ): ApiResponse<ProcurementDto>
+
+    @POST("procurements/{id}/cancel")
+    suspend fun cancelProcurement(
+        @Path("id") id: String,
+        @Query("procurement_date") procurementDate: String,
+        @Body request: ReasonRequest,
+    ): ApiResponse<ProcurementDto>
+
+    @POST("procurements/{id}/reverse")
+    suspend fun reverseProcurement(
+        @Path("id") id: String,
+        @Query("procurement_date") procurementDate: String,
+        @Body request: ReasonRequest,
     ): ApiResponse<ProcurementDto>
 
     @GET("farmers")

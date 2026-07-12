@@ -4,6 +4,11 @@
 
 ### Added
 
+- **Procurement cancel / reverse (parity)** — detail workflow Cancel ticket (draft / pending_weighment / weighed) and OWNER Reverse (confirmed) via `POST /procurements/{id}/cancel|reverse` with reason dialog (≥3 chars); removes prior web-only gap string
+- **Field-service vehicle work profiles** — Tractor/implements/Harvester, Trolley, Bolero, DCM, Pump, Drone questions on create; persisted in comments as `[kf:work]…[/kf:work]` JSON (web-compatible); `vehicle_type_id` sent on create; `WorkDetailsCodec` + unit test
+- **Ralph Loop 2 (final)** — Field services list + create (`feature/fieldservices/`) with category chips, location cascade, large buttons; farmer form LocationCascade + sync sends `village_id` / `full_name` / `phone_primary`; procurement detail workflow actions (submit / weighment dialog / apply-price / confirm) when ticket is synced
+- **ERP parity (Ralph Loop)** — `RoleLabels` (Admin/Owner, Farming/Vehicle Supervisor, …); `LocationCascade` + `LocationRepository` + `AdminApi` districts/mandals/filtered villages; procurement create buyer / payment terms / moisture / rate with `[kf:proc]` notes; `KfPrimaryButton` / `KfTextField`; Field services menu + stub (`FIELD_SERVICE_*`); unit test `RoleLabelsTest`
+- **Play Store prep** — release signing via `keystore.properties`; assets in `docs/store-assets/` (512 icon, feature graphic, 2 screenshots); privacy policy HTML draft; upload-key SHA-1/SHA-256 added to Firebase `krishifarms-prod`
 - **Admin CRUD (`feature/admin/`)** — Admin hub tile in More + Settings for OWNER/MANAGER; catalog list/create/edit for crop types, vehicle types, activity types, buyers, agents, expense categories, payment modes; villages read-only; users list/create/edit (no delete); owner-only delete on catalogs; EN + TE strings; dashboard Admin quick action
 - **Play Store release guide** — `docs/PLAY_STORE_RELEASE.md` (signing, Firebase SHA, store assets, listing copy, data safety, rollout tracks)
 - **More hub (2A)** — bottom-nav More opens `MoreScreen` (RBAC module grid from `DynamicMenuProvider`); Settings is a tile, not the tab itself (`Routes.MORE`)
@@ -12,7 +17,7 @@
 - **Locale EN/TE** — DataStore `LocalePreferences` + `AppCompatDelegate.setApplicationLocales`; Settings language switcher; `PATCH users/me` with `preferred_locale`; sync from login/`/auth/me`
 - **Settings device sessions** — this-device details (model, Android, app version, device_id); `GET/DELETE users/me/sessions`
 - **Procurement M2** (`feature/procurement-m2`) — align `ProcurementApi` with Phase 2b backend (create draft, submit, weighment, apply-price, confirm); simplified create wizard (farmer, crop type, bags, weight); `CommentThread` on procurement detail; reference data from `/farmers` + `/crop-types`
-- Room v6: `procurement_number`, `status`, `procurement_date` on local procurements table
+- Room v7: `farmers.village_id`; Room v6: `procurement_number`, `status`, `procurement_date` on local procurements table
 
 ### Changed
 
@@ -20,3 +25,4 @@
 - Sync handler uses `Idempotency-Key` header and updated response envelope
 - Settings screen expanded for language, device info, and active logins
 - Bottom-nav More always visible; top bar titles Home / More for shell tabs
+- Play release guide: Firebase Blaze/SMS OTP marked optional when Phone Auth OTP is not used

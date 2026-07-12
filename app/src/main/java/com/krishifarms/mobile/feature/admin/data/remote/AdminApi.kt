@@ -102,10 +102,28 @@ interface AdminApi {
     @DELETE("agents/{id}")
     suspend fun deleteAgent(@Path("id") id: String): ApiResponse<Map<String, String>>
 
+    @GET("districts")
+    suspend fun listDistricts(
+        @Query("page") page: Int = 1,
+        @Query("page_size") pageSize: Int = 100,
+        @Query("q") q: String? = null,
+    ): ApiResponse<PaginatedResponse<DistrictDto>>
+
+    @GET("mandals")
+    suspend fun listMandals(
+        @Query("page") page: Int = 1,
+        @Query("page_size") pageSize: Int = 100,
+        @Query("district_id") districtId: String? = null,
+        @Query("q") q: String? = null,
+    ): ApiResponse<PaginatedResponse<MandalDto>>
+
     @GET("villages")
     suspend fun listVillages(
         @Query("page") page: Int = 1,
         @Query("page_size") pageSize: Int = 100,
+        @Query("district_id") districtId: String? = null,
+        @Query("mandal_id") mandalId: String? = null,
+        @Query("q") q: String? = null,
     ): ApiResponse<PaginatedResponse<VillageDto>>
 
     @GET("expense-categories")

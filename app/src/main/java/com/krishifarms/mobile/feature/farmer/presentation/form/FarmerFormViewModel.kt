@@ -9,6 +9,7 @@ import com.krishifarms.mobile.core.navigation.Routes
 import com.krishifarms.mobile.feature.farmer.domain.model.AvailableCropTypes
 import com.krishifarms.mobile.feature.farmer.domain.repository.FarmerInput
 import com.krishifarms.mobile.feature.farmer.domain.repository.FarmerRepository
+import com.krishifarms.mobile.feature.masterdata.data.LocationRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,6 +23,7 @@ import javax.inject.Inject
 class FarmerFormViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val repository: FarmerRepository,
+    private val locationRepository: LocationRepository,
 ) : ViewModel() {
 
     private val farmerId: String? = savedStateHandle.get<String>(Routes.FARMER_ID_ARG)
@@ -35,6 +37,10 @@ class FarmerFormViewModel @Inject constructor(
     val uiState: StateFlow<FarmerFormUiState> = _uiState.asStateFlow()
 
     init {
+        viewModelScope.launch {
+            val districts = locationRepository.listDistricts().getOrDefault(emptyList())
+            _uiState.update { it.copy(districts = districts) }
+        }
         farmerId?.let { loadFarmer(it) }
     }
 
@@ -48,6 +54,8 @@ class FarmerFormViewModel @Inject constructor(
                         isLoading = false,
                         name = farmer.name,
                         village = farmer.village,
+                        villageId = farmer.villageId,
+                        selectedVillageId = farmer.villageId.ifBlank { null },
                         phone = farmer.phone,
                         bankDetails = farmer.bankDetails,
                         landAcres = farmer.landAcres.toString(),
@@ -63,13 +71,64 @@ class FarmerFormViewModel @Inject constructor(
     }
 
     fun onNameChange(value: String) = _uiState.update { it.copy(name = value, nameError = null) }
-    fun onVillageChange(value: String) = _uiState.update { it.copy(village = value, villageError = null) }
     fun onPhoneChange(value: String) = _uiState.update {
         it.copy(phone = value.filter(Char::isDigit).take(Constants.MOBILE_NUMBER_LENGTH), phoneError = null)
     }
     fun onBankDetailsChange(value: String) = _uiState.update { it.copy(bankDetails = value, bankDetailsError = null) }
     fun onLandAcresChange(value: String) = _uiState.update {
         it.copy(landAcres = value.filter { char -> char.isDigit() || char == '.' }, landAcresError = null)
+    }
+
+    fun onDistrictSelected(districtId: String?) {
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    selectedDistrictId = districtId,
+                    selectedMandalId = null,
+                    selectedVillageId = null,
+                    villageId = "",
+                    village = "",
+                    mandals = emptyList(),
+                    villages = emptyList(),
+                    locationLoading = districtId != null,
+                    villageError = null,
+                )
+            }
+            if (districtId == null) return@launch
+            val mandals = locationRepository.listMandals(districtId).getOrDefault(emptyList())
+            _uiState.update { it.copy(mandals = mandals, locationLoading = false) }
+        }
+    }
+
+    fun onMandalSelected(mandalId: String?) {
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    selectedMandalId = mandalId,
+                    selectedVillageId = null,
+                    villageId = "",
+                    village = "",
+                    villages = emptyList(),
+                    locationLoading = mandalId != null,
+                    villageError = null,
+                )
+            }
+            if (mandalId == null) return@launch
+            val villages = locationRepository.listVillages(mandalId).getOrDefault(emptyList())
+            _uiState.update { it.copy(villages = villages, locationLoading = false) }
+        }
+    }
+
+    fun onVillageSelected(villageId: String?) {
+        val name = _uiState.value.villages.firstOrNull { it.id == villageId }?.name.orEmpty()
+        _uiState.update {
+            it.copy(
+                selectedVillageId = villageId,
+                villageId = villageId.orEmpty(),
+                village = name,
+                villageError = null,
+            )
+        }
     }
 
     fun onCropTypeToggle(cropType: String) {
@@ -88,9 +147,14 @@ class FarmerFormViewModel @Inject constructor(
             return
         }
 
+        val villageId = state.selectedVillageId ?: state.villageId
+        val villageName = state.villages.firstOrNull { it.id == villageId }?.name
+            ?: state.village.trim()
+
         val input = FarmerInput(
             name = state.name.trim(),
-            village = state.village.trim(),
+            village = villageName,
+            villageId = villageId.trim(),
             phone = state.phone.trim(),
             bankDetails = state.bankDetails.trim(),
             landAcres = state.landAcres.toDouble(),
@@ -122,7 +186,8 @@ class FarmerFormViewModel @Inject constructor(
             updated = updated.copy(nameError = FarmerFormFieldError.NAME_REQUIRED)
             hasError = true
         }
-        if (state.village.isBlank()) {
+        val villageId = state.selectedVillageId ?: state.villageId
+        if (villageId.isBlank()) {
             updated = updated.copy(villageError = FarmerFormFieldError.VILLAGE_REQUIRED)
             hasError = true
         }

@@ -7,6 +7,7 @@ data class FarmerSyncPayload(
     val name: String,
     val phone: String,
     val village: String,
+    val villageId: String = "",
     val bankDetails: String,
     val landAcres: Double,
     val cropTypes: List<String>,

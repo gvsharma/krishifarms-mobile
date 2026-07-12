@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.Flow
 data class FarmerInput(
     val name: String,
     val village: String,
+    val villageId: String,
     val phone: String,
     val bankDetails: String,
     val landAcres: Double,

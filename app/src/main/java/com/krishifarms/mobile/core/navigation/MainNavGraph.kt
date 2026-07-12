@@ -43,6 +43,7 @@ import com.krishifarms.mobile.feature.expense.presentation.detail.ExpenseDetailS
 import com.krishifarms.mobile.feature.expense.presentation.form.ExpenseFormScreen
 import com.krishifarms.mobile.feature.expense.presentation.list.ExpenseListScreen
 import com.krishifarms.mobile.feature.farmer.navigation.farmerGraph
+import com.krishifarms.mobile.feature.fieldservices.navigation.fieldServiceRoutes
 import com.krishifarms.mobile.feature.procurement.presentation.detail.ProcurementDetailScreen
 import com.krishifarms.mobile.feature.procurement.presentation.form.ProcurementFormScreen
 import com.krishifarms.mobile.feature.procurement.presentation.list.ProcurementListScreen
@@ -378,6 +379,13 @@ fun MainNavGraph(
                         )
                     }
                 }
+
+                fieldServiceRoutes(
+                    navController = navController,
+                    permissionManager = permissionManager,
+                    onNavigateToDashboard = ::goDashboard,
+                    guardedNavigate = ::guardedNavigate,
+                )
 
                 composable(Routes.SETTINGS) {
                     GuardedRoute(Routes.SETTINGS, permissionManager, ::goDashboard) {

@@ -7,6 +7,7 @@ data class Farmer(
     val serverId: String? = null,
     val name: String,
     val village: String,
+    val villageId: String = "",
     val phone: String,
     val bankDetails: String,
     val landAcres: Double,

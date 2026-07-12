@@ -7,6 +7,7 @@ import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Agriculture
 import androidx.compose.material.icons.filled.AttachMoney
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.DirectionsCar
@@ -42,6 +43,7 @@ object MenuRegistry {
         MenuEntry("farms", Routes.FARMS, R.string.nav_farms, Icons.Default.Agriculture, 20, Permission.FARM_VIEW),
         MenuEntry("procurement", Routes.PROCUREMENT, R.string.nav_procurement, Icons.Default.ShoppingCart, 30, Permission.PROCUREMENT_VIEW),
         MenuEntry("farmer_payments", Routes.FARMER_PAYMENTS, R.string.nav_farmer_payments, Icons.Default.Payments, 40, Permission.PAYMENT_VIEW),
+        MenuEntry("field_services", Routes.FIELD_SERVICES, R.string.nav_field_services, Icons.Default.Build, 45, Permission.FIELD_SERVICE_VIEW),
         MenuEntry("workers", Routes.WORKERS, R.string.nav_workers, Icons.Default.Groups, 50, Permission.WORKER_VIEW),
         MenuEntry("work_orders", Routes.WORK_ORDERS, R.string.nav_work_orders, Icons.AutoMirrored.Filled.Assignment, 60, Permission.WORK_ORDER_VIEW),
         MenuEntry("attendance", Routes.ATTENDANCE, R.string.nav_attendance, Icons.Default.Schedule, 70, Permission.ATTENDANCE_VIEW),

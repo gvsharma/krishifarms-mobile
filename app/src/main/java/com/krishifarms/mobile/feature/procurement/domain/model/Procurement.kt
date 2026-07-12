@@ -37,4 +37,10 @@ data class FarmerOption(
 data class CropTypeOption(
     val id: String,
     val name: String,
+    val defaultMoisturePct: Double? = null,
+)
+
+data class BuyerOption(
+    val id: String,
+    val name: String,
 )

@@ -29,7 +29,7 @@ enum class BottomNavTab(
     val moduleIds: Set<String>,
 ) {
     HOME(Routes.DASHBOARD, R.string.bottom_nav_home, Icons.Default.Dashboard, setOf("dashboard")),
-    OPERATIONS(Routes.FARMERS, R.string.bottom_nav_operations, Icons.Default.Work, setOf("farmers", "farms", "procurement", "workers", "work_orders", "attendance")),
+    OPERATIONS(Routes.FARMERS, R.string.bottom_nav_operations, Icons.Default.Work, setOf("farmers", "farms", "procurement", "field_services", "workers", "work_orders", "attendance")),
     COLLECT(Routes.COLLECTIONS, R.string.bottom_nav_collect, Icons.Default.AttachMoney, setOf("collections", "farmer_payments")),
     FINANCE(Routes.EXPENSES, R.string.bottom_nav_finance, Icons.Default.AttachMoney, setOf("expenses", "payments")),
     MORE(Routes.MORE, R.string.bottom_nav_more, Icons.Default.MoreHoriz, setOf("documents", "settings", "sync", "vehicles", "assets", "rentals")),
@@ -108,6 +108,7 @@ private fun firstAccessibleRoute(modules: Set<String>, candidates: List<String>)
     val moduleToRoute = mapOf(
         "farmers" to Routes.FARMERS,
         "procurement" to Routes.PROCUREMENT,
+        "field_services" to Routes.FIELD_SERVICES,
         "workers" to Routes.WORKERS,
         "collections" to Routes.COLLECTIONS,
         "farmer_payments" to Routes.FARMER_PAYMENTS,

@@ -9,17 +9,22 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,12 +34,14 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.krishifarms.mobile.R
+import com.krishifarms.mobile.core.ui.components.KfPrimaryButton
 import com.krishifarms.mobile.core.ui.components.SyncStatusIcon
 import com.krishifarms.mobile.core.ui.components.syncStatusLabel
 import com.krishifarms.mobile.feature.comments.presentation.CommentThread
@@ -90,6 +97,16 @@ fun ProcurementDetailScreen(
                 ProcurementDetailContent(
                     procurement = procurement,
                     currencyFormat = currencyFormat,
+                    isWorking = uiState.isWorking,
+                    actionMessage = uiState.actionMessage,
+                    canCancel = uiState.canCancel,
+                    canReverse = uiState.canReverse,
+                    onSubmit = viewModel::submit,
+                    onOpenWeigh = viewModel::openWeighDialog,
+                    onApplyPrice = viewModel::applyPrice,
+                    onConfirm = viewModel::confirm,
+                    onOpenCancel = viewModel::openCancelDialog,
+                    onOpenReverse = viewModel::openReverseDialog,
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(padding)
@@ -99,12 +116,139 @@ fun ProcurementDetailScreen(
             }
         }
     }
+
+    if (uiState.weighDialogOpen) {
+        AlertDialog(
+            onDismissRequest = viewModel::closeWeighDialog,
+            title = { Text(stringResource(R.string.procurement_action_weigh)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = uiState.grossWeight,
+                        onValueChange = viewModel::onGrossChange,
+                        label = { Text(stringResource(R.string.procurement_weigh_gross)) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = uiState.tareWeight,
+                        onValueChange = viewModel::onTareChange,
+                        label = { Text(stringResource(R.string.procurement_weigh_tare)) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = uiState.moisture,
+                        onValueChange = viewModel::onMoistureChange,
+                        label = { Text(stringResource(R.string.procurement_weigh_moisture)) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = uiState.bagCount,
+                        onValueChange = viewModel::onBagCountChange,
+                        label = { Text(stringResource(R.string.procurement_field_bags)) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = viewModel::submitWeighment, enabled = !uiState.isWorking) {
+                    Text(stringResource(R.string.common_save))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = viewModel::closeWeighDialog) {
+                    Text(stringResource(R.string.common_cancel))
+                }
+            },
+        )
+    }
+
+    if (uiState.cancelDialogOpen) {
+        ReasonDialog(
+            title = stringResource(R.string.procurement_action_cancel),
+            reason = uiState.cancelReason,
+            onReasonChange = viewModel::onCancelReasonChange,
+            confirmLabel = stringResource(R.string.procurement_action_cancel),
+            isWorking = uiState.isWorking,
+            onConfirm = viewModel::submitCancel,
+            onDismiss = viewModel::closeCancelDialog,
+        )
+    }
+
+    if (uiState.reverseDialogOpen) {
+        ReasonDialog(
+            title = stringResource(R.string.procurement_action_reverse),
+            reason = uiState.reverseReason,
+            onReasonChange = viewModel::onReverseReasonChange,
+            confirmLabel = stringResource(R.string.procurement_action_reverse),
+            isWorking = uiState.isWorking,
+            onConfirm = viewModel::submitReverse,
+            onDismiss = viewModel::closeReverseDialog,
+        )
+    }
+}
+
+@Composable
+private fun ReasonDialog(
+    title: String,
+    reason: String,
+    onReasonChange: (String) -> Unit,
+    confirmLabel: String,
+    isWorking: Boolean,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            OutlinedTextField(
+                value = reason,
+                onValueChange = onReasonChange,
+                label = { Text(stringResource(R.string.procurement_reason_label)) },
+                supportingText = { Text(stringResource(R.string.procurement_reason_hint)) },
+                singleLine = false,
+                minLines = 2,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+        confirmButton = {
+            TextButton(
+                onClick = onConfirm,
+                enabled = !isWorking && reason.trim().length >= 3,
+            ) {
+                Text(confirmLabel)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.common_cancel))
+            }
+        },
+    )
 }
 
 @Composable
 private fun ProcurementDetailContent(
     procurement: Procurement,
     currencyFormat: NumberFormat,
+    isWorking: Boolean,
+    actionMessage: String?,
+    canCancel: Boolean,
+    canReverse: Boolean,
+    onSubmit: () -> Unit,
+    onOpenWeigh: () -> Unit,
+    onApplyPrice: () -> Unit,
+    onConfirm: () -> Unit,
+    onOpenCancel: () -> Unit,
+    onOpenReverse: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -130,6 +274,27 @@ private fun ProcurementDetailContent(
             emphasized = true,
         )
 
+        WorkflowActions(
+            status = procurement.status,
+            synced = procurement.serverId != null,
+            isWorking = isWorking,
+            canCancel = canCancel,
+            canReverse = canReverse,
+            onSubmit = onSubmit,
+            onOpenWeigh = onOpenWeigh,
+            onApplyPrice = onApplyPrice,
+            onConfirm = onConfirm,
+            onOpenCancel = onOpenCancel,
+            onOpenReverse = onOpenReverse,
+        )
+
+        actionMessage?.let {
+            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+        }
+        if (isWorking) {
+            Text(stringResource(R.string.procurement_workflow_busy), style = MaterialTheme.typography.bodySmall)
+        }
+
         AttachmentSection(
             title = stringResource(R.string.procurement_field_image),
             localPath = procurement.localImagePath,
@@ -147,6 +312,79 @@ private fun ProcurementDetailContent(
             entityId = commentEntityId,
             modifier = Modifier.fillMaxWidth(),
         )
+    }
+}
+
+@Composable
+private fun WorkflowActions(
+    status: String,
+    synced: Boolean,
+    isWorking: Boolean,
+    canCancel: Boolean,
+    canReverse: Boolean,
+    onSubmit: () -> Unit,
+    onOpenWeigh: () -> Unit,
+    onApplyPrice: () -> Unit,
+    onConfirm: () -> Unit,
+    onOpenCancel: () -> Unit,
+    onOpenReverse: () -> Unit,
+) {
+    if (!synced) {
+        Text(
+            "Sync this draft to the server before workflow actions.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        return
+    }
+
+    val showForward = status in setOf("draft", "pending_weighment", "weighed", "priced")
+    val showCancel = canCancel && status in ProcurementDetailViewModel.CANCELLABLE_STATUSES
+    val showReverse = canReverse && status == "confirmed"
+
+    if (!showForward && !showCancel && !showReverse) return
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        when (status) {
+            "draft" -> KfPrimaryButton(
+                text = stringResource(R.string.procurement_action_submit),
+                onClick = onSubmit,
+                enabled = !isWorking,
+            )
+            "pending_weighment" -> KfPrimaryButton(
+                text = stringResource(R.string.procurement_action_weigh),
+                onClick = onOpenWeigh,
+                enabled = !isWorking,
+            )
+            "weighed" -> KfPrimaryButton(
+                text = stringResource(R.string.procurement_action_price),
+                onClick = onApplyPrice,
+                enabled = !isWorking,
+            )
+            "priced" -> KfPrimaryButton(
+                text = stringResource(R.string.procurement_action_confirm),
+                onClick = onConfirm,
+                enabled = !isWorking,
+            )
+        }
+        if (showReverse) {
+            OutlinedButton(
+                onClick = onOpenReverse,
+                enabled = !isWorking,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(R.string.procurement_action_reverse))
+            }
+        }
+        if (showCancel) {
+            OutlinedButton(
+                onClick = onOpenCancel,
+                enabled = !isWorking,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(R.string.procurement_action_cancel))
+            }
+        }
     }
 }
 
