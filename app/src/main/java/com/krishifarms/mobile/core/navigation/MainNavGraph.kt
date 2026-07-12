@@ -48,6 +48,7 @@ import com.krishifarms.mobile.feature.procurement.presentation.list.ProcurementL
 import com.krishifarms.mobile.core.ui.sync.SyncDebugScreen
 import com.krishifarms.mobile.feature.document.navigation.documentRoutes
 import com.krishifarms.mobile.feature.document.presentation.list.DocumentListScreen
+import com.krishifarms.mobile.feature.more.presentation.MoreScreen
 import com.krishifarms.mobile.feature.settings.presentation.SettingsScreen
 import com.krishifarms.mobile.feature.worker.navigation.workerRoutes
 import com.krishifarms.mobile.feature.document.navigation.DocumentRoutes
@@ -78,6 +79,13 @@ fun MainNavGraph(
     val currentMenuEntry = menuEntries.firstOrNull { entry ->
         currentRoute == entry.route || currentRoute?.startsWith("${entry.route}/") == true
     } ?: menuEntries.firstOrNull()
+    val moreHubEntries = menuEntries.filter { it.moduleId != "dashboard" }
+    val topBarTitle = when (currentRoute) {
+        Routes.MORE -> stringResource(R.string.more_title)
+        Routes.DASHBOARD -> stringResource(R.string.bottom_nav_home)
+        else -> currentMenuEntry?.titleRes?.let { stringResource(it) }
+            ?: stringResource(R.string.app_name)
+    }
 
     fun onForbidden() {
         scope.launch { snackbarHostState.showSnackbar(forbiddenMessage) }
@@ -110,7 +118,13 @@ fun MainNavGraph(
                 Text(
                     text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(horizontal = 28.dp, vertical = 24.dp),
+                    modifier = Modifier.padding(horizontal = 28.dp, vertical = 16.dp),
+                )
+                Text(
+                    text = stringResource(R.string.drawer_all_modules),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(horizontal = 28.dp, vertical = 8.dp),
                 )
                 menuEntries.forEach { entry ->
                     DrawerMenuItem(
@@ -129,12 +143,7 @@ fun MainNavGraph(
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = {
-                        Text(
-                            currentMenuEntry?.titleRes?.let { stringResource(it) }
-                                ?: stringResource(R.string.app_name),
-                        )
-                    },
+                    title = { Text(topBarTitle) },
                     navigationIcon = {
                         IconButton(onClick = { scope.launch { drawerState.open() } }) {
                             Icon(Icons.Default.Menu, contentDescription = stringResource(R.string.common_menu))
@@ -160,6 +169,14 @@ fun MainNavGraph(
                 composable(Routes.DASHBOARD) {
                     DashboardScreen(
                         onCardClick = { cardType -> guardedNavigate(cardType.toRoute()) },
+                        onQuickAction = { route -> guardedNavigate(route) },
+                    )
+                }
+
+                composable(Routes.MORE) {
+                    MoreScreen(
+                        entries = moreHubEntries,
+                        onEntryClick = { entry -> guardedNavigate(entry.route) },
                     )
                 }
 

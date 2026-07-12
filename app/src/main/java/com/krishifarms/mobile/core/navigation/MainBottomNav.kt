@@ -4,7 +4,6 @@ import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AttachMoney
 import androidx.compose.material.icons.filled.Dashboard
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.material3.Icon
@@ -33,7 +32,7 @@ enum class BottomNavTab(
     OPERATIONS(Routes.FARMERS, R.string.bottom_nav_operations, Icons.Default.Work, setOf("farmers", "farms", "procurement", "workers", "work_orders", "attendance")),
     COLLECT(Routes.COLLECTIONS, R.string.bottom_nav_collect, Icons.Default.AttachMoney, setOf("collections", "farmer_payments")),
     FINANCE(Routes.EXPENSES, R.string.bottom_nav_finance, Icons.Default.AttachMoney, setOf("expenses", "payments")),
-    MORE(Routes.SETTINGS, R.string.bottom_nav_more, Icons.Default.MoreHoriz, setOf("documents", "settings", "sync", "vehicles", "assets", "rentals")),
+    MORE(Routes.MORE, R.string.bottom_nav_more, Icons.Default.MoreHoriz, setOf("documents", "settings", "sync", "vehicles", "assets", "rentals")),
 }
 
 @Composable
@@ -50,6 +49,7 @@ fun MainBottomNav(
 
     val visibleTabs = BottomNavTab.entries.filter { tab ->
         tab == BottomNavTab.HOME ||
+            tab == BottomNavTab.MORE ||
             tab.moduleIds.any { modules.contains(it) }
     }
 
@@ -58,8 +58,19 @@ fun MainBottomNav(
     NavigationBar(modifier = modifier) {
         visibleTabs.forEach { tab ->
             NavigationBarItem(
-                selected = currentRoute == tab.route || tab.moduleIds.any { module ->
-                    currentRoute?.contains(module.replace('_', '/')) == true
+                selected = when (tab) {
+                    BottomNavTab.MORE ->
+                        currentRoute == Routes.MORE ||
+                            tab.moduleIds.any { module ->
+                                currentRoute == module ||
+                                    currentRoute?.startsWith("$module/") == true ||
+                                    currentRoute?.contains(module.replace('_', '/')) == true
+                            }
+                    else ->
+                        currentRoute == tab.route ||
+                            tab.moduleIds.any { module ->
+                                currentRoute?.contains(module.replace('_', '/')) == true
+                            }
                 },
                 onClick = {
                     val targetRoute = when (tab) {
@@ -75,7 +86,7 @@ fun MainBottomNav(
                             modules,
                             listOf(Routes.EXPENSES, Routes.PAYMENTS),
                         )
-                        BottomNavTab.MORE -> Routes.SETTINGS
+                        BottomNavTab.MORE -> Routes.MORE
                         else -> tab.route
                     }
                     navController.guardedNavigate(targetRoute, navigationGuard, onForbidden) {

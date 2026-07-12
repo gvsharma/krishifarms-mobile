@@ -67,6 +67,8 @@ class AuthPreferencesImpl @Inject constructor(
             mobile = user.mobile,
             email = user.email,
             role = user.role,
+            villageId = user.villageId,
+            preferredLocale = user.preferredLocale,
         )
         dataStore.edit { preferences ->
             preferences[KEY_CACHED_USER] = json.encodeToString(userDto)
@@ -97,4 +99,6 @@ private fun UserDto.toDomain(): User = User(
     mobile = mobile,
     email = email,
     role = role,
+    villageId = villageId,
+    preferredLocale = preferredLocale,
 )

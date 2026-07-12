@@ -1,10 +1,11 @@
 package com.krishifarms.mobile.feature.auth.data.repository
 
 import com.krishifarms.mobile.core.common.Result
-import com.krishifarms.mobile.core.security.session.SessionManager
-import com.krishifarms.mobile.core.security.session.SessionSource
+import com.krishifarms.mobile.core.locale.LocalePreferences
 import com.krishifarms.mobile.core.network.NetworkResult
 import com.krishifarms.mobile.core.network.safeApiCall
+import com.krishifarms.mobile.core.security.session.SessionManager
+import com.krishifarms.mobile.core.security.session.SessionSource
 import com.krishifarms.mobile.feature.auth.data.dto.LoginRequest
 import com.krishifarms.mobile.feature.auth.data.dto.RefreshTokenRequest
 import com.krishifarms.mobile.feature.auth.data.firebase.FirebasePhoneAuthService
@@ -17,6 +18,7 @@ import com.krishifarms.mobile.feature.auth.data.remote.AuthApi
 import com.krishifarms.mobile.feature.auth.domain.model.User
 import com.krishifarms.mobile.feature.auth.domain.model.UserSession
 import com.krishifarms.mobile.feature.auth.domain.repository.AuthRepository
+import com.krishifarms.mobile.feature.devices.data.PushTokenRegistrar
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -30,6 +32,8 @@ class AuthRepositoryImpl @Inject constructor(
     private val sessionManager: SessionManager,
     private val sessionMapper: SessionMapper,
     private val firebasePhoneAuthService: FirebasePhoneAuthService,
+    private val pushTokenRegistrar: PushTokenRegistrar,
+    private val localePreferences: LocalePreferences,
 ) : AuthRepository {
 
     override val currentUser: Flow<User?> = sessionManager.session.map { it?.user }
@@ -64,6 +68,8 @@ class AuthRepositoryImpl @Inject constructor(
                 sessionManager.updateFromLogin(tokens, SessionSource.LOGIN)
                 val session = sessionMapper.fromTokenResponse(tokens, SessionSource.LOGIN)
                 authPreferences.saveUser(session.user)
+                syncLocaleFromUser(session.user)
+                pushTokenRegistrar.registerCurrentToken()
                 Result.Success(session)
             }
 
@@ -123,6 +129,8 @@ class AuthRepositoryImpl @Inject constructor(
                 val session = sessionMapper.fromTokenResponse(tokens, SessionSource.LOGIN)
                 authPreferences.saveUser(session.user)
                 firebasePhoneAuthService.signOutFirebase()
+                syncLocaleFromUser(session.user)
+                pushTokenRegistrar.registerCurrentToken()
                 Result.Success(session)
             }
 
@@ -144,7 +152,11 @@ class AuthRepositoryImpl @Inject constructor(
                 val tokens = result.data.data
                 tokenStorage.saveTokens(tokens.accessToken, tokens.refreshToken)
                 sessionManager.updateFromLogin(tokens, SessionSource.REFRESH)
-                tokens.user?.let { authPreferences.saveUser(sessionMapper.fromTokenResponse(tokens, SessionSource.REFRESH).user) }
+                tokens.user?.let {
+                    val session = sessionMapper.fromTokenResponse(tokens, SessionSource.REFRESH)
+                    authPreferences.saveUser(session.user)
+                    syncLocaleFromUser(session.user)
+                }
                 Result.Success(Unit)
             }
 
@@ -164,7 +176,9 @@ class AuthRepositoryImpl @Inject constructor(
             is NetworkResult.Success -> {
                 val me = result.data.data
                 sessionManager.updateFromAuthMe(me, SessionSource.RESUME)
-                authPreferences.saveUser(sessionMapper.fromAuthMeResponse(me, SessionSource.RESUME).user)
+                val session = sessionMapper.fromAuthMeResponse(me, SessionSource.RESUME)
+                authPreferences.saveUser(session.user)
+                syncLocaleFromUser(session.user)
                 Result.Success(Unit)
             }
             is NetworkResult.Error -> Result.Error(result.message)
@@ -172,6 +186,7 @@ class AuthRepositoryImpl @Inject constructor(
     }
 
     override suspend fun logout(): Result<Unit> {
+        pushTokenRegistrar.revokeCurrentToken()
         val refreshToken = tokenStorage.getRefreshToken()
         if (!refreshToken.isNullOrBlank()) {
             safeApiCall {
@@ -197,6 +212,7 @@ class AuthRepositoryImpl @Inject constructor(
 
         sessionManager.restore()?.let { context ->
             authPreferences.saveUser(context.user)
+            pushTokenRegistrar.registerCurrentToken()
             return Result.Success(
                 UserSession(
                     user = context.user,
@@ -212,6 +228,7 @@ class AuthRepositoryImpl @Inject constructor(
         return when (refreshToken()) {
             is Result.Success -> {
                 val context = sessionManager.session.value
+                pushTokenRegistrar.registerCurrentToken()
                 Result.Success(
                     context?.let {
                         UserSession(
@@ -227,6 +244,14 @@ class AuthRepositoryImpl @Inject constructor(
             }
             is Result.Error -> Result.Success(null)
             is Result.Loading -> Result.Success(null)
+        }
+    }
+
+    private suspend fun syncLocaleFromUser(user: User) {
+        val preferred = user.preferredLocale ?: return
+        val normalized = LocalePreferences.normalize(preferred)
+        if (localePreferences.getLocaleTag() != normalized) {
+            localePreferences.setLocaleTag(normalized)
         }
     }
 

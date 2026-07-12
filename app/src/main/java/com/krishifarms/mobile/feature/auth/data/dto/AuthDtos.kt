@@ -45,6 +45,7 @@ data class UserDto(
     val role: String? = null,
     @SerialName("village_id") val villageId: String? = null,
     @SerialName("is_active") val isActive: Boolean = true,
+    @SerialName("preferred_locale") val preferredLocale: String? = null,
 )
 
 @Serializable

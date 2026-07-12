@@ -39,6 +39,12 @@ class NavigationGuardTest {
     }
 
     @Test
+    fun canAccess_allowsMoreHubWithoutExtraPermissions() {
+        permissionManager.updateContext(userContext(emptySet()))
+        assertTrue(navigationGuard.canAccess(Routes.MORE))
+    }
+
+    @Test
     fun fallbackRoute_isDashboard() {
         assertEquals(Routes.DASHBOARD, navigationGuard.fallbackRoute())
     }

@@ -41,6 +41,7 @@ object ScreenAccess {
         DocumentRoutes.UPLOAD to setOf(Permission.DOCUMENT_CREATE),
         DocumentRoutes.CAPTURE to setOf(Permission.DOCUMENT_CREATE),
         DocumentRoutes.PREVIEW to setOf(Permission.DOCUMENT_VIEW),
+        Routes.MORE to emptySet(),
         Routes.SETTINGS to setOf(Permission.SETTINGS_VIEW),
         Routes.SYNC to setOf(Permission.SYNC_MANAGE, Permission.SETTINGS_VIEW),
     )

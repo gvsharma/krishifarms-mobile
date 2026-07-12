@@ -103,7 +103,10 @@ Then grep for the feature route in `MainNavGraph.kt` to see if it is wired or st
 | `feature/worker` | Workers, work orders, attendance, `WorkerSyncHandler` |
 | `feature/document` | Document list, CameraX capture, upload, preview, `DocumentSyncHandler` |
 | `feature/comments` | Universal comment thread — `CommentApi`, `CommentThread`, Farmer detail embed (M1) |
-| `feature/settings` | Settings shell — profile, role, logout, sync debug link (M1) |
+| `feature/settings` | Settings — profile, language, device info, sessions, logout, sync debug |
+| `feature/more` | Flipkart-style More hub — RBAC module grid (`MoreScreen`) |
+| `feature/devices` | FCM push token registration (`DevicesApi`, `PushTokenRegistrar`) |
+| `feature/users` | Self-service profile + sessions (`UsersApi`) |
 
 Each feature follows: `data/` → `domain/` → `presentation/` → `di/` → `navigation/` (when wired).
 
@@ -116,7 +119,7 @@ Status reflects **code completeness** and **navigation wiring** in `MainNavGraph
 | Module | Code | Nav wired | Target phase | Notes |
 |--------|:----:|:---------:|:------------:|-------|
 | **Auth** | ✅ | ✅ | 1 | JWT + RBAC session (`SessionManager`, permissions/modules on login); debug legacy fallback when permissions empty |
-| **Dashboard** | ✅ | ✅ | 1 | KPI cards; refactor for bottom-nav Home tab |
+| **Dashboard** | ✅ | ✅ | 1 | Home greeting, quick actions, KPI summary cards |
 | **Farmer** | ✅ | ✅ | 1–2 | Full CRUD + `FarmerSyncHandler` — **copy this for new entities**; tabbed detail in Phase 2 |
 | **Procurement** | ✅ | ✅ | 1 | List, detail, create; sync is create-focused |
 | **Worker** | ✅ | ✅ | 1 | Workers, work orders, attendance + `WorkerSyncHandler` → `:feature:workforce` |
@@ -126,7 +129,7 @@ Status reflects **code completeness** and **navigation wiring** in `MainNavGraph
 | **Design system** | 🔶 | — | 1 | Canopia M3 theme + Helvetica stack; see [MATERIAL_DESIGN.md](MATERIAL_DESIGN.md), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) |
 | **Comments** | ✅ | embed | M1 | `CommentThread` on farmer detail; online-only — see [modules/COMMENTS.md](modules/COMMENTS.md) |
 | **Device headers** | ✅ | — | M1 | `DeviceHeadersInterceptor` — `X-Device-Id`, `X-Client-Type: mobile` |
-| **Bottom navigation** | ❌ | — | 1 | Drawer shell today; target 5-tab nav |
+| **Bottom navigation** | ✅ | ✅ | 1 | 5-tab shell; More → `MoreScreen` hub (not Settings) |
 | **Global search** | ❌ | — | 2 | Per-list filter only today |
 | **Farms** | 🔶 | stub | 1 | Room entity exists; UI is `FeatureStubScreen` |
 | **Collections** | ❌ | stub | 2 | Fast-entry flow — P0 for Phase 2 |
@@ -134,10 +137,11 @@ Status reflects **code completeness** and **navigation wiring** in `MainNavGraph
 | **Payments** | 🔶 | stub | 3 | Room entity exists; UI stub |
 | **Vehicles / Trips** | ❌ | stub | 4 | Combined fleet hub |
 | **Assets / Rentals** | ❌ | stub | 4 | |
-| **Settings** | ✅ | ✅ | 1 | Profile, role, logout, sync debug link — `SettingsScreen` |
+| **Settings** | ✅ | ✅ | 1 | Profile, roles, language EN/TE, device details, sessions — `SettingsScreen` |
+| **More hub** | ✅ | ✅ | 1 | Flipkart-style RBAC module grid — `MoreScreen` |
 | **Sync status UI** | ✅ | ✅ | 1 | `SyncDebugScreen` at `Routes.SYNC` |
 | **Biometric auth** | ❌ | — | 2 | Not started |
-| **FCM / Push** | ❌ | — | 4 | Deep link infra planned |
+| **FCM / Push** | ✅ | ✅ | 1 | Token register/revoke + messaging service + notification channel |
 | **Multi-module Gradle** | ❌ | — | 4 | Single `:app` today |
 
 Legend: ✅ complete · 🔶 partial · ❌ not started / stub only
@@ -340,7 +344,7 @@ No CI workflows (`.github/workflows`) are configured yet.
 | Login field | App sends `mobile` in `LoginRequest` — backend accepts `mobile` (maps to `user.phone`) or `email` |
 | RBAC | Login/refresh return `roles`, `permissions`, `accessibleModules`; debug uses `RBAC_STRICT_MODE=false` legacy fallback |
 | Sync debug route | Wire `SyncDebugScreen` at `Routes.SYNC` (currently `FeatureStubScreen`) |
-| Settings | Implemented — profile, device ID, logout; language/sync toggles planned M2 |
+| Settings | Profile, language EN/TE, device details, sessions, logout |
 | Comments | Online-only on farmer detail; offline cache planned M3 |
 | Multi-module Gradle split | Commented in `settings.gradle.kts`; not executed |
 | CI | No GitHub Actions; Android SDK not in CI |
@@ -348,4 +352,4 @@ No CI workflows (`.github/workflows`) are configured yet.
 
 ---
 
-*Last verified against branch `feature/material-comments-phase1`. Update this file when module status or repo structure changes.*
+*Last verified against branch `feature/device-push-notifications`. Update this file when module status or repo structure changes.*
