@@ -4,6 +4,7 @@
 
 ### Added
 
+- **Admin CRUD (`feature/admin/`)** — Admin hub tile in More + Settings for OWNER/MANAGER; catalog list/create/edit for crop types, vehicle types, activity types, buyers, agents, expense categories, payment modes; villages read-only; users list/create/edit (no delete); owner-only delete on catalogs; EN + TE strings; dashboard Admin quick action
 - **Play Store release guide** — `docs/PLAY_STORE_RELEASE.md` (signing, Firebase SHA, store assets, listing copy, data safety, rollout tracks)
 - **More hub (2A)** — bottom-nav More opens `MoreScreen` (RBAC module grid from `DynamicMenuProvider`); Settings is a tile, not the tab itself (`Routes.MORE`)
 - **Home / Dashboard polish (2B)** — greeting header, permission-gated quick-action chips (Farmers / Procurement / Documents), Today's summary cards; drawer label "All modules"
