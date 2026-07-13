@@ -97,7 +97,10 @@ fun FieldServiceFormScreen(
                     onExpandedChange = { categoryExpanded = !categoryExpanded },
                 ) {
                     OutlinedTextField(
-                        value = uiState.categories.firstOrNull { it.first == uiState.selectedCategory }?.second.orEmpty(),
+                        value = stringResource(
+                            uiState.categories.firstOrNull { it.first == uiState.selectedCategory }?.second
+                                ?: R.string.field_service_cat_tractor_work,
+                        ),
                         onValueChange = {},
                         readOnly = true,
                         label = { Text(stringResource(R.string.field_service_category)) },
@@ -110,9 +113,9 @@ fun FieldServiceFormScreen(
                         expanded = categoryExpanded,
                         onDismissRequest = { categoryExpanded = false },
                     ) {
-                        uiState.categories.forEach { (value, label) ->
+                        uiState.categories.forEach { (value, labelRes) ->
                             DropdownMenuItem(
-                                text = { Text(label) },
+                                text = { Text(stringResource(labelRes)) },
                                 onClick = {
                                     viewModel.onCategorySelected(value)
                                     categoryExpanded = false

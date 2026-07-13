@@ -53,6 +53,7 @@ class SettingsViewModel @Inject constructor(
     private val deviceIdStore: DeviceIdStore,
     private val localePreferences: LocalePreferences,
     private val usersApi: UsersApi,
+    @dagger.hilt.android.qualifiers.ApplicationContext private val appContext: android.content.Context,
 ) : ViewModel() {
 
     private val deviceId = deviceIdStore.getDeviceId()
@@ -75,8 +76,8 @@ class SettingsViewModel @Inject constructor(
             userName = context?.user?.name.orEmpty(),
             userMobile = context?.user?.mobile.orEmpty(),
             rolesLabel = context?.roles
-                ?.let { RoleLabels.formatRoles(it) }
-                ?.ifBlank { RoleLabels.displayName(context.user.role.orEmpty()) }
+                ?.let { RoleLabels.formatRoles(appContext, it) }
+                ?.ifBlank { RoleLabels.displayName(appContext, context.user.role.orEmpty()) }
                 .orEmpty(),
             deviceId = deviceId,
             deviceModel = Build.MODEL.orEmpty(),

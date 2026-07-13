@@ -1,5 +1,6 @@
 package com.krishifarms.mobile.feature.admin.data.repository
 
+import com.krishifarms.mobile.core.locale.LocalizedNames
 import com.krishifarms.mobile.core.network.NetworkResult
 import com.krishifarms.mobile.core.network.safeApiCall
 import com.krishifarms.mobile.feature.admin.data.dto.*
@@ -19,25 +20,45 @@ class AdminRepositoryImpl @Inject constructor(
         safeApiCall {
             when (type) {
                 AdminCatalogType.CROP_TYPES ->
-                    adminApi.listCropTypes().data.items.map { CatalogListRow(it.id, it.name, it.code) }
+                    adminApi.listCropTypes().data.items.map {
+                        CatalogListRow(it.id, LocalizedNames.pick(it.name, it.nameTe), it.code)
+                    }
                 AdminCatalogType.VEHICLE_TYPES ->
-                    adminApi.listVehicleTypes().data.items.map { CatalogListRow(it.id, it.name, it.code) }
+                    adminApi.listVehicleTypes().data.items.map {
+                        CatalogListRow(it.id, LocalizedNames.pick(it.name, it.nameTe), it.code)
+                    }
                 AdminCatalogType.ACTIVITY_TYPES ->
                     adminApi.listActivityTypes().data.items.map {
-                        CatalogListRow(it.id, it.name, it.code ?: it.serviceCategory)
+                        CatalogListRow(
+                            it.id,
+                            LocalizedNames.pick(it.name, it.nameTe),
+                            it.code ?: it.serviceCategory,
+                        )
                     }
                 AdminCatalogType.BUYERS ->
-                    adminApi.listBuyers().data.items.map { CatalogListRow(it.id, it.name, it.phone) }
+                    adminApi.listBuyers().data.items.map {
+                        CatalogListRow(it.id, LocalizedNames.pick(it.name, it.nameTe), it.phone)
+                    }
                 AdminCatalogType.AGENTS ->
-                    adminApi.listAgents().data.items.map { CatalogListRow(it.id, it.name, it.phone) }
+                    adminApi.listAgents().data.items.map {
+                        CatalogListRow(it.id, LocalizedNames.pick(it.name, it.nameTe), it.phone)
+                    }
                 AdminCatalogType.VILLAGES ->
                     adminApi.listVillages().data.items.map {
-                        CatalogListRow(it.id, it.name, listOfNotNull(it.mandal, it.district).joinToString(", "))
+                        CatalogListRow(
+                            it.id,
+                            LocalizedNames.pick(it.name, it.nameTe),
+                            listOfNotNull(it.mandal, it.district).joinToString(", "),
+                        )
                     }
                 AdminCatalogType.EXPENSE_CATEGORIES ->
-                    adminApi.listExpenseCategories().data.items.map { CatalogListRow(it.id, it.name, it.type) }
+                    adminApi.listExpenseCategories().data.items.map {
+                        CatalogListRow(it.id, LocalizedNames.pick(it.name, it.nameTe), it.type)
+                    }
                 AdminCatalogType.PAYMENT_MODES ->
-                    adminApi.listPaymentModes().data.items.map { CatalogListRow(it.id, it.name, it.code) }
+                    adminApi.listPaymentModes().data.items.map {
+                        CatalogListRow(it.id, LocalizedNames.pick(it.name, it.nameTe), it.code)
+                    }
             }
         }
 

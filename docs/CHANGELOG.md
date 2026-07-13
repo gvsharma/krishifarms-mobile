@@ -4,6 +4,7 @@
 
 ### Added
 
+- **Full Telugu locale coverage** — `Accept-Language` on API calls; catalog/location `name_te` via `LocalizedNames`; Telugu role/status/category labels; filled missing TE keys (sync + procurement wizard)
 - **Role × screen QA (CRM doc)** — audit matrix for OWNER/MANAGER/SUPERVISOR/DRIVER/AGENT/FARMER in CRM `docs/qa/ROLE_SCREEN_AUDIT.md`; notes P0 DRIVER Ops landing bug (`firstAccessibleRoute` omits `field_services`) and fleet stubs
 - **Procurement cancel / reverse (parity)** — detail workflow Cancel ticket (draft / pending_weighment / weighed) and OWNER Reverse (confirmed) via `POST /procurements/{id}/cancel|reverse` with reason dialog (≥3 chars); removes prior web-only gap string
 - **Field-service vehicle work profiles** — Tractor/implements/Harvester, Trolley, Bolero, DCM, Pump, Drone questions on create; persisted in comments as `[kf:work]…[/kf:work]` JSON (web-compatible); `vehicle_type_id` sent on create; `WorkDetailsCodec` + unit test
@@ -22,6 +23,7 @@
 
 ### Changed
 
+- Role and category display use string resources so Settings language switch updates roles/categories/statuses, not only chrome labels
 - `CreateProcurementRequest` payload matches backend (`farmer_id`, `crop_type_id`, `village_id`, `procurement_date`, `bag_count`)
 - Sync handler uses `Idempotency-Key` header and updated response envelope
 - Settings screen expanded for language, device info, and active logins

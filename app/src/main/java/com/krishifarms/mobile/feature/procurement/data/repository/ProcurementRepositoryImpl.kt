@@ -4,6 +4,7 @@ import com.krishifarms.mobile.core.common.DispatcherProvider
 import com.krishifarms.mobile.core.common.IdGenerator
 import com.krishifarms.mobile.core.common.NetworkMonitor
 import com.krishifarms.mobile.core.common.SyncStatus
+import com.krishifarms.mobile.core.locale.LocalizedNames
 import com.krishifarms.mobile.core.database.dao.FarmerDao
 import com.krishifarms.mobile.core.database.dao.ProcurementDao
 import com.krishifarms.mobile.core.database.entity.ProcurementEntity
@@ -92,7 +93,7 @@ class ProcurementRepositoryImpl @Inject constructor(
                             .map {
                                 CropTypeOption(
                                     id = it.id,
-                                    name = it.name,
+                                    name = LocalizedNames.pick(it.name, it.nameTe),
                                     defaultMoisturePct = it.defaultMoisturePct,
                                 )
                             }
@@ -103,7 +104,7 @@ class ProcurementRepositoryImpl @Inject constructor(
                     is com.krishifarms.mobile.core.network.NetworkResult.Success ->
                         buyersResult.data.data.items
                             .filter { it.isActive }
-                            .map { BuyerOption(id = it.id, name = it.name) }
+                            .map { BuyerOption(id = it.id, name = LocalizedNames.pick(it.name, it.nameTe)) }
                     else -> emptyList()
                 }
 
