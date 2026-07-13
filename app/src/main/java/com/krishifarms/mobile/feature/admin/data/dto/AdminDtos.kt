@@ -16,6 +16,7 @@ data class CropTypeDto(
     val id: String,
     val name: String,
     val code: String,
+    @SerialName("name_te") val nameTe: String? = null,
     @SerialName("default_moisture_pct") val defaultMoisturePct: Double? = null,
     @SerialName("is_active") val isActive: Boolean = true,
 )
@@ -43,6 +44,7 @@ data class ActivityTypeDto(
 data class BuyerDto(
     val id: String,
     val name: String,
+    @SerialName("name_te") val nameTe: String? = null,
     val phone: String? = null,
     @SerialName("is_active") val isActive: Boolean = true,
 )
@@ -51,6 +53,7 @@ data class BuyerDto(
 data class FieldAgentDto(
     val id: String,
     val name: String,
+    @SerialName("name_te") val nameTe: String? = null,
     val phone: String? = null,
     @SerialName("is_active") val isActive: Boolean = true,
 )
@@ -59,6 +62,7 @@ data class FieldAgentDto(
 data class DistrictDto(
     val id: String,
     val name: String,
+    @SerialName("name_te") val nameTe: String? = null,
     val state: String? = null,
 )
 
@@ -66,6 +70,7 @@ data class DistrictDto(
 data class MandalDto(
     val id: String,
     val name: String,
+    @SerialName("name_te") val nameTe: String? = null,
     @SerialName("district_id") val districtId: String,
 )
 
@@ -73,6 +78,7 @@ data class MandalDto(
 data class VillageDto(
     val id: String,
     val name: String,
+    @SerialName("name_te") val nameTe: String? = null,
     val mandal: String? = null,
     val district: String? = null,
     @SerialName("district_id") val districtId: String? = null,
@@ -83,6 +89,7 @@ data class VillageDto(
 data class ExpenseCategoryDto(
     val id: String,
     val name: String,
+    @SerialName("name_te") val nameTe: String? = null,
     val type: String? = null,
 )
 
@@ -91,6 +98,7 @@ data class PaymentModeDto(
     val id: String,
     val code: String,
     val name: String,
+    @SerialName("name_te") val nameTe: String? = null,
     @SerialName("is_active") val isActive: Boolean = true,
 )
 
@@ -99,6 +107,7 @@ data class RoleDto(
     val id: String,
     val code: String,
     val name: String,
+    @SerialName("name_te") val nameTe: String? = null,
 )
 
 @Serializable

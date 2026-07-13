@@ -1,5 +1,6 @@
 package com.krishifarms.mobile.feature.masterdata.data
 
+import com.krishifarms.mobile.core.locale.LocalizedNames
 import com.krishifarms.mobile.core.network.NetworkResult
 import com.krishifarms.mobile.core.network.safeApiCall
 import com.krishifarms.mobile.core.ui.components.LocationOption
@@ -14,7 +15,11 @@ class LocationRepository @Inject constructor(
     suspend fun listDistricts(): Result<List<LocationOption>> =
         when (val result = safeApiCall { adminApi.listDistricts(pageSize = 100) }) {
             is NetworkResult.Success ->
-                Result.success(result.data.data.items.map { LocationOption(it.id, it.name) })
+                Result.success(
+                    result.data.data.items.map {
+                        LocationOption(it.id, LocalizedNames.pick(it.name, it.nameTe))
+                    },
+                )
             is NetworkResult.Error ->
                 Result.failure(IllegalStateException(result.message))
         }
@@ -26,7 +31,11 @@ class LocationRepository @Inject constructor(
             }
         ) {
             is NetworkResult.Success ->
-                Result.success(result.data.data.items.map { LocationOption(it.id, it.name) })
+                Result.success(
+                    result.data.data.items.map {
+                        LocationOption(it.id, LocalizedNames.pick(it.name, it.nameTe))
+                    },
+                )
             is NetworkResult.Error ->
                 Result.failure(IllegalStateException(result.message))
         }
@@ -38,7 +47,11 @@ class LocationRepository @Inject constructor(
             }
         ) {
             is NetworkResult.Success ->
-                Result.success(result.data.data.items.map { LocationOption(it.id, it.name) })
+                Result.success(
+                    result.data.data.items.map {
+                        LocationOption(it.id, LocalizedNames.pick(it.name, it.nameTe))
+                    },
+                )
             is NetworkResult.Error ->
                 Result.failure(IllegalStateException(result.message))
         }

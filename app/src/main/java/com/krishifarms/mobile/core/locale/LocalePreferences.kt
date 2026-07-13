@@ -26,15 +26,22 @@ class LocalePreferences @Inject constructor(
 ) {
     private val dataStore = context.localeDataStore
 
+    @Volatile
+    private var cachedTag: String = DEFAULT_LOCALE
+
     val localeTag: Flow<String> = dataStore.data.map { preferences ->
-        preferences[KEY_LOCALE] ?: DEFAULT_LOCALE
+        (preferences[KEY_LOCALE] ?: DEFAULT_LOCALE).also { cachedTag = it }
     }
 
+    /** Non-suspend read for OkHttp interceptors (updated on set / DataStore observe). */
+    fun currentLocaleTag(): String = cachedTag
+
     suspend fun getLocaleTag(): String =
-        dataStore.data.first()[KEY_LOCALE] ?: DEFAULT_LOCALE
+        (dataStore.data.first()[KEY_LOCALE] ?: DEFAULT_LOCALE).also { cachedTag = it }
 
     suspend fun setLocaleTag(tag: String) {
         val normalized = normalize(tag)
+        cachedTag = normalized
         dataStore.edit { preferences ->
             preferences[KEY_LOCALE] = normalized
         }
@@ -45,11 +52,13 @@ class LocalePreferences @Inject constructor(
         val stored = runCatching {
             runBlocking { getLocaleTag() }
         }.getOrDefault(DEFAULT_LOCALE)
+        cachedTag = stored
         applyToApp(stored)
     }
 
     fun applyToApp(tag: String) {
         val normalized = normalize(tag)
+        cachedTag = normalized
         AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(normalized))
     }
 

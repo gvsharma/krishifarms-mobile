@@ -416,6 +416,7 @@
     <string name="admin_field_role">పాత్ర</string>
     <string name="admin_field_active">సక్రియం</string>
 
+    <!-- Missing sync / procurement keys -->
     <string name="sync_status_synced">అన్ని మార్పులు సమకాలీకరించబడ్డాయి</string>
     <string name="sync_status_pending">%1$d పెండింగ్</string>
     <string name="sync_status_offline">ఆఫ్‌లైన్</string>
@@ -427,6 +428,7 @@
     <string name="procurement_field_ticket">టికెట్</string>
     <string name="procurement_field_status">స్థితి</string>
 
+    <!-- Roles -->
     <string name="role_owner">అడ్మిన్ / యజమాని</string>
     <string name="role_manager">మేనేజర్</string>
     <string name="role_supervisor">వ్యవసాయ సూపర్‌వైజర్</string>
@@ -436,6 +438,7 @@
     <string name="role_farmer">రైతు</string>
     <string name="role_accountant">అకౌంటెంట్</string>
 
+    <!-- Domain statuses -->
     <string name="status_draft">డ్రాఫ్ట్</string>
     <string name="status_pending_weighment">బరువు పెండింగ్</string>
     <string name="status_weighed">బరువు తూచబడింది</string>
@@ -453,6 +456,7 @@
     <string name="status_pending">పెండింగ్</string>
     <string name="status_unknown">తెలియదు</string>
 
+    <!-- Field service categories -->
     <string name="field_service_cat_tractor_work">ట్రాక్టర్ పని</string>
     <string name="field_service_cat_transport">రవాణా</string>
     <string name="field_service_cat_fertiliser">ఎరువులు</string>

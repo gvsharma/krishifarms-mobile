@@ -41,6 +41,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.krishifarms.mobile.R
+import com.krishifarms.mobile.core.locale.domainStatusLabel
 import com.krishifarms.mobile.core.ui.components.KfPrimaryButton
 import com.krishifarms.mobile.core.ui.components.SyncStatusIcon
 import com.krishifarms.mobile.core.ui.components.syncStatusLabel
@@ -255,7 +256,7 @@ private fun ProcurementDetailContent(
         procurement.procurementNumber?.let { number ->
             DetailField(stringResource(R.string.procurement_field_ticket), number)
         }
-        DetailField(stringResource(R.string.procurement_field_status), procurement.status.replace('_', ' '))
+        DetailField(stringResource(R.string.procurement_field_status), domainStatusLabel(procurement.status))
         RowWithSyncStatus(
             label = stringResource(R.string.procurement_field_farmer),
             value = procurement.farmerName ?: procurement.farmerId,

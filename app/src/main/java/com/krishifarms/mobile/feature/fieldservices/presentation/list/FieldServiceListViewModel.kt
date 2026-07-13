@@ -2,6 +2,7 @@ package com.krishifarms.mobile.feature.fieldservices.presentation.list
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.krishifarms.mobile.R
 import com.krishifarms.mobile.core.security.rbac.Permission
 import com.krishifarms.mobile.core.security.rbac.PermissionManager
 import com.krishifarms.mobile.feature.fieldservices.domain.model.FieldServiceCategories
@@ -20,8 +21,8 @@ data class FieldServiceListUiState(
     val isRefreshing: Boolean = false,
     val items: List<FieldServiceRecord> = emptyList(),
     val categoryFilter: String = "",
-    val categoryChips: List<Pair<String, String>> =
-        listOf("" to "All") + FieldServiceCategories.ALL,
+    val categoryChips: List<Pair<String, Int>> =
+        listOf("" to R.string.field_service_filter_all) + FieldServiceCategories.ALL,
     val errorMessage: String? = null,
     val canCreate: Boolean = false,
 )

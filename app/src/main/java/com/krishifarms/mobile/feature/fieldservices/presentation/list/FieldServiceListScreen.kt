@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.krishifarms.mobile.R
+import com.krishifarms.mobile.core.locale.domainStatusLabel
 import com.krishifarms.mobile.feature.fieldservices.domain.model.FieldServiceCategories
 import com.krishifarms.mobile.feature.fieldservices.domain.model.FieldServiceRecord
 
@@ -83,11 +84,11 @@ fun FieldServiceListScreen(
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                uiState.categoryChips.forEach { (value, label) ->
+                uiState.categoryChips.forEach { (value, labelRes) ->
                     FilterChip(
                         selected = uiState.categoryFilter == value,
                         onClick = { viewModel.onCategorySelected(value) },
-                        label = { Text(label) },
+                        label = { Text(stringResource(labelRes)) },
                     )
                 }
             }
@@ -140,7 +141,7 @@ private fun FieldServiceRow(item: FieldServiceRecord) {
         ) {
             Text(item.recordNumber, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Text(
-                text = FieldServiceCategories.label(item.serviceCategory),
+                text = stringResource(FieldServiceCategories.labelRes(item.serviceCategory)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -149,7 +150,7 @@ private fun FieldServiceRow(item: FieldServiceRecord) {
                 style = MaterialTheme.typography.bodySmall,
             )
             Text(
-                text = "₹${item.totalAmount} · ${item.status}",
+                text = "₹${item.totalAmount} · ${domainStatusLabel(item.status)}",
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
             )

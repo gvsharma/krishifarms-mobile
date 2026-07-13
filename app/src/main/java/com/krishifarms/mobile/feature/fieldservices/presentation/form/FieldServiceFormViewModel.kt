@@ -30,7 +30,7 @@ data class FieldServiceFormUiState(
     val isSaving: Boolean = false,
     val saveSuccess: Boolean = false,
     val errorMessage: String? = null,
-    val categories: List<Pair<String, String>> = FieldServiceCategories.ALL,
+    val categories: List<Pair<String, Int>> = FieldServiceCategories.ALL,
     val selectedCategory: String = "tractor_work",
     val serviceDate: String = "",
     val farmers: List<FieldServiceFarmerOption> = emptyList(),
@@ -370,7 +370,7 @@ class FieldServiceFormViewModel @Inject constructor(
                 result.data.data.items.map {
                     VehicleTypeOption(
                         id = it.id,
-                        name = it.name,
+                        name = com.krishifarms.mobile.core.locale.LocalizedNames.pick(it.name, it.nameTe),
                         code = it.code,
                         isActive = it.isActive,
                     )
@@ -383,7 +383,13 @@ class FieldServiceFormViewModel @Inject constructor(
             is NetworkResult.Success ->
                 result.data.data.items
                     .filter { it.isActive }
-                    .map { CropTypeOption(id = it.id, name = it.name, code = it.code) }
+                    .map {
+                        CropTypeOption(
+                            id = it.id,
+                            name = com.krishifarms.mobile.core.locale.LocalizedNames.pick(it.name, it.nameTe),
+                            code = it.code,
+                        )
+                    }
             is NetworkResult.Error -> emptyList()
         }
 

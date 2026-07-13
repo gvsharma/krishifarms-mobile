@@ -62,6 +62,7 @@ data class CropTypeDto(
     val id: String,
     val name: String,
     val code: String,
+    @SerialName("name_te") val nameTe: String? = null,
     @SerialName("default_moisture_pct") val defaultMoisturePct: Double? = null,
     @SerialName("is_active") val isActive: Boolean = true,
 )
