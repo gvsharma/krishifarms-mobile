@@ -17,6 +17,9 @@ interface UsersApi {
         @Body request: UserSelfUpdateRequest,
     ): ApiResponse<UserSelfUpdateResponse>
 
+    @DELETE("users/me")
+    suspend fun deleteMyAccount(): ApiResponse<Map<String, String>>
+
     @GET("users/me/sessions")
     suspend fun listMySessions(): ApiResponse<SessionListResponse>
 
