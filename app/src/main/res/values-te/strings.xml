@@ -300,6 +300,14 @@
     <string name="settings_sync_debug">సమకాలీకరణ డీబగ్</string>
     <string name="settings_sync_debug_subtitle">పెండింగ్ ఆఫ్‌లైన్ ఆపరేషన్‌లను సమీక్షించండి</string>
     <string name="settings_open_sync_debug">సమకాలీకరణ కేంద్రాన్ని తెరవండి</string>
+    <string name="settings_privacy_policy">గోప్యతా విధానం</string>
+    <string name="settings_privacy_policy_subtitle">KrishiFarms డేటాను ఎలా సేకరిస్తుంది మరియు ఉపయోగిస్తుంది</string>
+    <string name="settings_open_privacy_policy">గోప్యతా విధానం తెరవండి</string>
+    <string name="settings_delete_account">ఖాతాను తొలగించండి</string>
+    <string name="settings_delete_account_subtitle">మీ ఖాతాను శాశ్వతంగా తొలగించి సైన్ అవుట్ అవ్వండి</string>
+    <string name="settings_delete_account_title">మీ ఖాతాను తొలగించాలా?</string>
+    <string name="settings_delete_account_message">ఇది మీ ఖాతాను సాఫ్ట్-డిలీట్ చేసి అన్ని పరికరాల నుండి సైన్ అవుట్ చేస్తుంది. సహాయం కావాలంటే మీ సంస్థ అడ్మిన్‌ను అడగండి.</string>
+    <string name="settings_delete_account_confirm">ఖాతాను తొలగించండి</string>
     <string name="notification_channel_crm_name">CRM హెచ్చరికలు</string>
     <string name="notification_channel_crm_description">సేకరణ, వ్యాఖ్యలు మరియు పత్రాల నవీకరణలు</string>
     <string name="notification_default_title">కృషి ఫార్మ్స్</string>
@@ -382,6 +390,8 @@
     <string name="admin_subtitle">CRM తో పంచుకునే క్యాటలాగ్‌లు మరియు వినియోగదారులు</string>
     <string name="admin_open_hub">అడ్మిన్ హబ్ తెరువు</string>
     <string name="admin_users">వినియోగదారులు</string>
+    <string name="admin_user_delete_title">వినియోగదారుని తొలగించాలా?</string>
+    <string name="admin_user_delete_message">%1$s ను సాఫ్ట్-డిలీట్ చేయాలా? వారు ఇక సైన్ ఇన్ చేయలేరు.</string>
     <string name="admin_crop_types">పంట రకాలు</string>
     <string name="admin_vehicle_types">వాహన రకాలు</string>
     <string name="admin_activity_types">కార్యకలాప రకాలు</string>

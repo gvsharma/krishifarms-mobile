@@ -311,6 +311,14 @@
     <string name="settings_sync_debug">Sync debug</string>
     <string name="settings_sync_debug_subtitle">Review pending offline operations</string>
     <string name="settings_open_sync_debug">Open sync center</string>
+    <string name="settings_privacy_policy">Privacy policy</string>
+    <string name="settings_privacy_policy_subtitle">How KrishiFarms collects and uses data</string>
+    <string name="settings_open_privacy_policy">Open privacy policy</string>
+    <string name="settings_delete_account">Delete account</string>
+    <string name="settings_delete_account_subtitle">Permanently remove your account and sign out</string>
+    <string name="settings_delete_account_title">Delete your account?</string>
+    <string name="settings_delete_account_message">This soft-deletes your account and signs you out on all devices. Ask your organization admin if you need help.</string>
+    <string name="settings_delete_account_confirm">Delete account</string>
     <string name="notification_channel_crm_name">CRM alerts</string>
     <string name="notification_channel_crm_description">Procurement, comments, and document updates</string>
     <string name="notification_default_title">KrishiFarms</string>
@@ -393,6 +401,8 @@
     <string name="admin_subtitle">Manage catalogs and users shared with the CRM</string>
     <string name="admin_open_hub">Open admin hub</string>
     <string name="admin_users">Users</string>
+    <string name="admin_user_delete_title">Delete user?</string>
+    <string name="admin_user_delete_message">Soft-delete %1$s? They will no longer be able to sign in.</string>
     <string name="admin_crop_types">Crop types</string>
     <string name="admin_vehicle_types">Vehicle types</string>
     <string name="admin_activity_types">Activity types</string>

@@ -136,4 +136,7 @@ class AdminRepositoryImpl @Inject constructor(
 
     override suspend fun updateUser(id: String, request: AdminUserUpdateRequest) =
         safeApiCall { adminApi.updateUser(id, request).data }
+
+    override suspend fun deleteUser(id: String) =
+        safeApiCall { adminApi.deleteUser(id); Unit }
 }

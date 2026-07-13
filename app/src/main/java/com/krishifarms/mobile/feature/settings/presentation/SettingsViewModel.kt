@@ -11,13 +11,17 @@ import com.krishifarms.mobile.core.network.safeApiCall
 import com.krishifarms.mobile.core.security.rbac.Permission
 import com.krishifarms.mobile.core.security.rbac.RoleLabels
 import com.krishifarms.mobile.core.security.session.SessionManager
+import com.krishifarms.mobile.feature.legal.data.remote.LegalApi
 import com.krishifarms.mobile.feature.users.data.dto.SessionDto
 import com.krishifarms.mobile.feature.users.data.dto.UserSelfUpdateRequest
 import com.krishifarms.mobile.feature.users.data.remote.UsersApi
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -45,14 +49,18 @@ data class SettingsUiState(
     val sessionsError: String? = null,
     val localeUpdating: Boolean = false,
     val canOpenAdmin: Boolean = false,
+    val privacyPolicyUrl: String = SettingsViewModel.DEFAULT_PRIVACY_URL,
+    val deleteAccountLoading: Boolean = false,
+    val deleteAccountError: String? = null,
 )
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
-    sessionManager: SessionManager,
+    private val sessionManager: SessionManager,
     private val deviceIdStore: DeviceIdStore,
     private val localePreferences: LocalePreferences,
     private val usersApi: UsersApi,
+    private val legalApi: LegalApi,
     @dagger.hilt.android.qualifiers.ApplicationContext private val appContext: android.content.Context,
 ) : ViewModel() {
 
@@ -64,8 +72,14 @@ class SettingsViewModel @Inject constructor(
             sessionsLoading = true,
             sessionsError = null,
             localeUpdating = false,
+            privacyPolicyUrl = DEFAULT_PRIVACY_URL,
+            deleteAccountLoading = false,
+            deleteAccountError = null,
         ),
     )
+
+    private val _accountDeleted = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val accountDeleted: SharedFlow<Unit> = _accountDeleted.asSharedFlow()
 
     val uiState: StateFlow<SettingsUiState> = combine(
         sessionManager.session,
@@ -91,6 +105,9 @@ class SettingsViewModel @Inject constructor(
             canOpenAdmin = context?.permissions?.any {
                 it == Permission.SETTINGS_MANAGE || it == Permission.USER_MANAGE
             } == true || context?.roles?.any { it == "OWNER" || it == "MANAGER" } == true,
+            privacyPolicyUrl = extras.privacyPolicyUrl,
+            deleteAccountLoading = extras.deleteAccountLoading,
+            deleteAccountError = extras.deleteAccountError,
         )
     }.stateIn(
         viewModelScope,
@@ -103,6 +120,7 @@ class SettingsViewModel @Inject constructor(
             extraState.update {
                 it.copy(localeTag = localePreferences.getLocaleTag())
             }
+            loadPrivacyPolicyUrl()
             loadSessions()
         }
     }
@@ -132,6 +150,46 @@ class SettingsViewModel @Inject constructor(
                     val message = result.message
                     extraState.update { it.copy(sessionsError = message) }
                 }
+            }
+        }
+    }
+
+    fun deleteMyAccount() {
+        if (extraState.value.deleteAccountLoading) return
+        viewModelScope.launch {
+            extraState.update { it.copy(deleteAccountLoading = true, deleteAccountError = null) }
+            when (val result = safeApiCall { usersApi.deleteMyAccount() }) {
+                is NetworkResult.Success -> {
+                    sessionManager.clear()
+                    extraState.update { it.copy(deleteAccountLoading = false) }
+                    _accountDeleted.emit(Unit)
+                }
+                is NetworkResult.Error -> {
+                    extraState.update {
+                        it.copy(
+                            deleteAccountLoading = false,
+                            deleteAccountError = result.message,
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    fun clearDeleteAccountError() {
+        extraState.update { it.copy(deleteAccountError = null) }
+    }
+
+    private suspend fun loadPrivacyPolicyUrl() {
+        when (val result = safeApiCall { legalApi.getPrivacy() }) {
+            is NetworkResult.Success -> {
+                val url = result.data.data.url.trim()
+                extraState.update {
+                    it.copy(privacyPolicyUrl = url.ifBlank { DEFAULT_PRIVACY_URL })
+                }
+            }
+            is NetworkResult.Error -> {
+                extraState.update { it.copy(privacyPolicyUrl = DEFAULT_PRIVACY_URL) }
             }
         }
     }
@@ -173,5 +231,12 @@ class SettingsViewModel @Inject constructor(
         val sessionsLoading: Boolean,
         val sessionsError: String?,
         val localeUpdating: Boolean,
+        val privacyPolicyUrl: String,
+        val deleteAccountLoading: Boolean,
+        val deleteAccountError: String?,
     )
+
+    companion object {
+        const val DEFAULT_PRIVACY_URL = "https://krishifarms-privacy.vercel.app"
+    }
 }

@@ -12,7 +12,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -25,17 +27,24 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.krishifarms.mobile.R
 import com.krishifarms.mobile.core.locale.LocalePreferences
+import kotlinx.coroutines.flow.collectLatest
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,6 +56,14 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val uriHandler = LocalUriHandler.current
+    var showDeleteAccountDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(viewModel) {
+        viewModel.accountDeleted.collectLatest {
+            onLogout()
+        }
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -244,6 +261,26 @@ fun SettingsScreen(
 
             Card(modifier = Modifier.fillMaxWidth()) {
                 ListItem(
+                    headlineContent = { Text(stringResource(R.string.settings_privacy_policy)) },
+                    supportingContent = { Text(stringResource(R.string.settings_privacy_policy_subtitle)) },
+                    leadingContent = {
+                        Icon(Icons.Default.PrivacyTip, contentDescription = null)
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedButton(
+                    onClick = { uriHandler.openUri(uiState.privacyPolicyUrl) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .padding(bottom = 16.dp),
+                ) {
+                    Text(stringResource(R.string.settings_open_privacy_policy))
+                }
+            }
+
+            Card(modifier = Modifier.fillMaxWidth()) {
+                ListItem(
                     headlineContent = { Text(stringResource(R.string.settings_sync_debug)) },
                     supportingContent = { Text(stringResource(R.string.settings_sync_debug_subtitle)) },
                     leadingContent = {
@@ -284,6 +321,46 @@ fun SettingsScreen(
                 }
             }
 
+            Card(modifier = Modifier.fillMaxWidth()) {
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.settings_delete_account)) },
+                    supportingContent = { Text(stringResource(R.string.settings_delete_account_subtitle)) },
+                    leadingContent = {
+                        Icon(
+                            Icons.Default.Delete,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.error,
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (uiState.deleteAccountError != null) {
+                    Text(
+                        text = uiState.deleteAccountError ?: stringResource(R.string.common_error),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
+                }
+                OutlinedButton(
+                    onClick = {
+                        viewModel.clearDeleteAccountError()
+                        showDeleteAccountDialog = true
+                    },
+                    enabled = !uiState.deleteAccountLoading,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .padding(bottom = 16.dp),
+                ) {
+                    if (uiState.deleteAccountLoading) {
+                        CircularProgressIndicator(strokeWidth = 2.dp)
+                    } else {
+                        Text(stringResource(R.string.settings_delete_account))
+                    }
+                }
+            }
+
             Button(
                 onClick = onLogout,
                 modifier = Modifier.fillMaxWidth(),
@@ -295,6 +372,37 @@ fun SettingsScreen(
                 )
             }
         }
+    }
+
+    if (showDeleteAccountDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                if (!uiState.deleteAccountLoading) {
+                    showDeleteAccountDialog = false
+                }
+            },
+            title = { Text(stringResource(R.string.settings_delete_account_title)) },
+            text = { Text(stringResource(R.string.settings_delete_account_message)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteAccountDialog = false
+                        viewModel.deleteMyAccount()
+                    },
+                    enabled = !uiState.deleteAccountLoading,
+                ) {
+                    Text(stringResource(R.string.settings_delete_account_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showDeleteAccountDialog = false },
+                    enabled = !uiState.deleteAccountLoading,
+                ) {
+                    Text(stringResource(R.string.common_cancel))
+                }
+            },
+        )
     }
 }
 

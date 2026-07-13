@@ -177,6 +177,9 @@ interface AdminApi {
         @Body body: AdminUserUpdateRequest,
     ): ApiResponse<AdminUserDto>
 
+    @DELETE("users/{id}")
+    suspend fun deleteUser(@Path("id") id: String): ApiResponse<Map<String, String>>
+
     @GET("roles")
     suspend fun listRoles(): ApiResponse<List<RoleDto>>
 }
