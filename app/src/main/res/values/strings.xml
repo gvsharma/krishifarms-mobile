@@ -311,6 +311,14 @@
     <string name="settings_sync_debug">Sync debug</string>
     <string name="settings_sync_debug_subtitle">Review pending offline operations</string>
     <string name="settings_open_sync_debug">Open sync center</string>
+    <string name="settings_privacy_policy">Privacy policy</string>
+    <string name="settings_privacy_policy_subtitle">How KrishiFarms collects and uses data</string>
+    <string name="settings_open_privacy_policy">Open privacy policy</string>
+    <string name="settings_delete_account">Delete account</string>
+    <string name="settings_delete_account_subtitle">Permanently remove your account and sign out</string>
+    <string name="settings_delete_account_title">Delete your account?</string>
+    <string name="settings_delete_account_message">This soft-deletes your account and signs you out on all devices. Ask your organization admin if you need help.</string>
+    <string name="settings_delete_account_confirm">Delete account</string>
     <string name="notification_channel_crm_name">CRM alerts</string>
     <string name="notification_channel_crm_description">Procurement, comments, and document updates</string>
     <string name="notification_default_title">KrishiFarms</string>
@@ -393,6 +401,8 @@
     <string name="admin_subtitle">Manage catalogs and users shared with the CRM</string>
     <string name="admin_open_hub">Open admin hub</string>
     <string name="admin_users">Users</string>
+    <string name="admin_user_delete_title">Delete user?</string>
+    <string name="admin_user_delete_message">Soft-delete %1$s? They will no longer be able to sign in.</string>
     <string name="admin_crop_types">Crop types</string>
     <string name="admin_vehicle_types">Vehicle types</string>
     <string name="admin_activity_types">Activity types</string>
@@ -416,4 +426,43 @@
     <string name="admin_field_password_optional">New password (optional)</string>
     <string name="admin_field_role">Role</string>
     <string name="admin_field_active">Active</string>
+
+    <!-- Roles -->
+    <string name="role_owner">Admin / Owner</string>
+    <string name="role_manager">Manager</string>
+    <string name="role_supervisor">Farming Supervisor</string>
+    <string name="role_agent">Agent</string>
+    <string name="role_driver">Vehicle Supervisor</string>
+    <string name="role_worker">Worker</string>
+    <string name="role_farmer">Farmer</string>
+    <string name="role_accountant">Accountant</string>
+
+    <!-- Domain statuses -->
+    <string name="status_draft">Draft</string>
+    <string name="status_pending_weighment">Pending weighment</string>
+    <string name="status_weighed">Weighed</string>
+    <string name="status_priced">Priced</string>
+    <string name="status_confirmed">Confirmed</string>
+    <string name="status_cancelled">Cancelled</string>
+    <string name="status_reversed">Reversed</string>
+    <string name="status_paid_partial">Partially paid</string>
+    <string name="status_paid_full">Paid</string>
+    <string name="status_open">Open</string>
+    <string name="status_in_progress">In progress</string>
+    <string name="status_completed">Completed</string>
+    <string name="status_approved">Approved</string>
+    <string name="status_rejected">Rejected</string>
+    <string name="status_pending">Pending</string>
+    <string name="status_unknown">Unknown</string>
+
+    <!-- Field service categories -->
+    <string name="field_service_cat_tractor_work">Tractor work</string>
+    <string name="field_service_cat_transport">Transport</string>
+    <string name="field_service_cat_fertiliser">Fertiliser</string>
+    <string name="field_service_cat_seeds">Seeds</string>
+    <string name="field_service_cat_agri_finance">Agri-finance</string>
+    <string name="field_service_cat_vehicle_ops">Vehicle ops</string>
+    <string name="field_service_cat_godown">Godown</string>
+    <string name="field_service_cat_field_service">Field service</string>
+
 </resources>

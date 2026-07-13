@@ -37,4 +37,5 @@ interface AdminRepository {
     suspend fun listRoles(): NetworkResult<List<RoleDto>>
     suspend fun createUser(request: AdminUserCreateRequest): NetworkResult<AdminUserDto>
     suspend fun updateUser(id: String, request: AdminUserUpdateRequest): NetworkResult<AdminUserDto>
+    suspend fun deleteUser(id: String): NetworkResult<Unit>
 }
