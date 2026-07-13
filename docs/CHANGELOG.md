@@ -4,6 +4,7 @@
 
 ### Added
 
+- **Role × screen QA (CRM doc)** — audit matrix for OWNER/MANAGER/SUPERVISOR/DRIVER/AGENT/FARMER in CRM `docs/qa/ROLE_SCREEN_AUDIT.md`; notes P0 DRIVER Ops landing bug (`firstAccessibleRoute` omits `field_services`) and fleet stubs
 - **Procurement cancel / reverse (parity)** — detail workflow Cancel ticket (draft / pending_weighment / weighed) and OWNER Reverse (confirmed) via `POST /procurements/{id}/cancel|reverse` with reason dialog (≥3 chars); removes prior web-only gap string
 - **Field-service vehicle work profiles** — Tractor/implements/Harvester, Trolley, Bolero, DCM, Pump, Drone questions on create; persisted in comments as `[kf:work]…[/kf:work]` JSON (web-compatible); `vehicle_type_id` sent on create; `WorkDetailsCodec` + unit test
 - **Ralph Loop 2 (final)** — Field services list + create (`feature/fieldservices/`) with category chips, location cascade, large buttons; farmer form LocationCascade + sync sends `village_id` / `full_name` / `phone_primary`; procurement detail workflow actions (submit / weighment dialog / apply-price / confirm) when ticket is synced
