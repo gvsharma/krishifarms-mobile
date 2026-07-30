@@ -297,6 +297,21 @@ No CI workflows (`.github/workflows`) are configured yet.
 
 ---
 
+## Cursor Cloud specific instructions
+
+Environment provisioning (JDK 17, Android SDK 35, `local.properties`) is handled by the Cloud Agent update script; the notes below are durable caveats, not setup steps.
+
+- **JDK must be 17, not 21.** The base image ships JDK 21 as system default, which KSP/Hilt/AGP 8.7 do not build cleanly against. Setup installs `openjdk-17` and exports `JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64` (plus `ANDROID_HOME=$HOME/android-sdk`) in `~/.bashrc`. Interactive shells pick this up; if you invoke Gradle from a non-login shell and hit obscure compile failures, first confirm `java -version` reports 17.
+- **`local.properties` is gitignored** and points at `$HOME/android-sdk`. The update script recreates it on every startup, so do not commit it.
+- **Standard commands** live in the "Testing & build commands" section above (`assembleDebug`, `testDebugUnitTest`, `lintDebug`). All three work headless.
+- **`./gradlew lintDebug` currently exits non-zero** on a single pre-existing error (`StateFlowValueCalledInComposition` in `core/ui/rbac/DeleteActionFab.kt`); lint itself is functional — the failure is a real code issue, not an environment problem.
+- **No `/dev/kvm`** → the emulator only runs under software emulation (QEMU TCG). It is usable but very slow: cold boot ~7 min, and heavy interaction triggers system/SystemUI ANR dialogs (tap "Wait"). Launch headless with:
+  `emulator -avd <name> -no-accel -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -no-window`.
+  A `pixel_5` AVD named `krishi_test` on `system-images;android-35;google_apis;x86_64` is already created.
+- **The app is login-gated behind Firebase Phone OTP** (`Send OTP` → backend `POST /auth/firebase-login`). The emulator has **no outbound network egress**, and OTP delivery needs a real/test phone number, so the login flow cannot be completed end-to-end in the cloud VM without a Firebase test phone number and network access. The login screen renders and accepts input; getting past it requires those externally-provided credentials.
+
+---
+
 ## Documentation maintenance contract
 
 **Every code change must update relevant docs in the same PR/commit.** Cursor enforces this via `.cursor/rules/documentation-maintenance.mdc`.
