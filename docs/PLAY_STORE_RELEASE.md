@@ -9,8 +9,8 @@ Complete deployment checklist for publishing **KrishiFarms Mobile** (`com.krishi
 | Item | Value | Notes |
 |------|-------|-------|
 | **applicationId** | `com.krishifarms.mobile` | `app/build.gradle.kts` |
-| **versionCode** | `3` | Increment for every Play upload |
-| **versionName** | `1.0.3` | User-visible version |
+| **versionCode** | `4` | Increment for every Play upload |
+| **versionName** | `1.0.4` | User-visible version |
 | **minSdk** | `26` (Android 8.0) | |
 | **targetSdk / compileSdk** | `35` | Android 15 |
 | **Release minify** | `true` (R8/ProGuard) | `proguard-rules.pro` present |
