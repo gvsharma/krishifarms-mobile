@@ -9,8 +9,8 @@ Complete deployment checklist for publishing **KrishiFarms Mobile** (`com.krishi
 | Item | Value | Notes |
 |------|-------|-------|
 | **applicationId** | `com.krishifarms.mobile` | `app/build.gradle.kts` |
-| **versionCode** | `5` | Increment for every Play upload |
-| **versionName** | `1.0.5` | User-visible version |
+| **versionCode** | `6` | Increment for every Play upload |
+| **versionName** | `1.0.6` | User-visible version |
 | **minSdk** | `26` (Android 8.0) | |
 | **targetSdk / compileSdk** | `35` | Android 15 |
 | **Release minify** | `true` (R8/ProGuard) | `proguard-rules.pro` present |
@@ -498,7 +498,7 @@ Priority-ordered blockers and recommendations from code review:
 ### Verified OK (no action required)
 
 - No Firebase `setAutoRetrievedSmsCodeForTesting` or hardcoded OTP in source
-- `POST_NOTIFICATIONS`, `INTERNET`, `CAMERA`, `READ_MEDIA_IMAGES` declared appropriately
+- `POST_NOTIFICATIONS`, `INTERNET`, `CAMERA` declared appropriately; gallery uses system photo picker (no `READ_MEDIA_*` / storage permissions)
 - FCM service registered; tokens revoked on logout
 - Device ID is app-generated UUID (not Android ID) — disclose as device identifier in Data safety
 - `google-services.json` tracked at `app/google-services.json` per `.gitignore` rules

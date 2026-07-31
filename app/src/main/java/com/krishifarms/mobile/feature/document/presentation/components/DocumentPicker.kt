@@ -48,14 +48,8 @@ fun DocumentPicker(
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { granted ->
-        when (permissionState.pendingRequest) {
-            DocumentPermissionRequest.CAMERA -> {
-                if (granted) onNavigateToCamera()
-            }
-            DocumentPermissionRequest.GALLERY -> {
-                if (granted) pendingGalleryPick = true
-            }
-            null -> Unit
+        if (permissionState.pendingRequest == DocumentPermissionRequest.CAMERA && granted) {
+            onNavigateToCamera()
         }
         permissionState.clearPending()
     }
@@ -125,12 +119,7 @@ fun DocumentPicker(
             }
         },
         onGallerySelected = {
-            if (permissionState.needsGalleryPermission()) {
-                permissionState.markPending(DocumentPermissionRequest.GALLERY)
-                permissionLauncher.launch(permissionState.permissionFor(DocumentPermissionRequest.GALLERY))
-            } else {
-                pendingGalleryPick = true
-            }
+            pendingGalleryPick = true
         },
     )
 }

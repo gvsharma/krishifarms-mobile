@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **Play photo/video policy** — remove `READ_MEDIA_IMAGES` / storage permissions; document and expense gallery picks use Android system photo picker (`PickVisualMedia`); strip merged storage permissions via manifest merger
+
 ### Added
 
 - **Full Telugu locale coverage** — `Accept-Language` on API calls; catalog/location `name_te` via `LocalizedNames`; Telugu role/status/category labels; filled missing TE keys (sync + procurement wizard)
