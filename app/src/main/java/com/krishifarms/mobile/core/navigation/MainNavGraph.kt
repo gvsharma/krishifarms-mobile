@@ -47,6 +47,7 @@ import com.krishifarms.mobile.feature.fieldservices.navigation.fieldServiceRoute
 import com.krishifarms.mobile.feature.procurement.presentation.detail.ProcurementDetailScreen
 import com.krishifarms.mobile.feature.procurement.presentation.form.ProcurementFormScreen
 import com.krishifarms.mobile.feature.procurement.presentation.list.ProcurementListScreen
+import com.krishifarms.mobile.feature.procurement.presentation.weighment.ProcurementWeighmentScreen
 import com.krishifarms.mobile.core.ui.sync.SyncDebugScreen
 import com.krishifarms.mobile.feature.document.navigation.documentRoutes
 import com.krishifarms.mobile.feature.document.presentation.list.DocumentListScreen
@@ -222,7 +223,26 @@ fun MainNavGraph(
                     ),
                 ) {
                     GuardedRoute(ProcurementRoutes.DETAIL, permissionManager, ::goDashboard) {
-                        ProcurementDetailScreen(onBack = { navController.popBackStack() })
+                        ProcurementDetailScreen(
+                            onBack = { navController.popBackStack() },
+                            onNavigateToWeighment = { id ->
+                                guardedNavigate(ProcurementRoutes.weighment(id))
+                            },
+                        )
+                    }
+                }
+
+                composable(
+                    route = ProcurementRoutes.WEIGHMENT,
+                    arguments = listOf(
+                        navArgument(ProcurementRoutes.ARG_PROCUREMENT_ID) { type = NavType.StringType },
+                    ),
+                ) {
+                    GuardedRoute(ProcurementRoutes.WEIGHMENT, permissionManager, ::goDashboard) {
+                        ProcurementWeighmentScreen(
+                            onBack = { navController.popBackStack() },
+                            onSaved = { navController.popBackStack() },
+                        )
                     }
                 }
 

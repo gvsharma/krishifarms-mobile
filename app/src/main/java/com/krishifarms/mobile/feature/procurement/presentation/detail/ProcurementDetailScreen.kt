@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -34,7 +33,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -55,6 +53,7 @@ import java.util.Locale
 @Composable
 fun ProcurementDetailScreen(
     onBack: () -> Unit,
+    onNavigateToWeighment: (String) -> Unit,
     viewModel: ProcurementDetailViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -102,8 +101,9 @@ fun ProcurementDetailScreen(
                     actionMessage = uiState.actionMessage,
                     canCancel = uiState.canCancel,
                     canReverse = uiState.canReverse,
+                    canWeigh = uiState.canWeigh,
                     onSubmit = viewModel::submit,
-                    onOpenWeigh = viewModel::openWeighDialog,
+                    onOpenWeigh = { onNavigateToWeighment(procurement.id) },
                     onApplyPrice = viewModel::applyPrice,
                     onConfirm = viewModel::confirm,
                     onOpenCancel = viewModel::openCancelDialog,
@@ -116,59 +116,6 @@ fun ProcurementDetailScreen(
                 )
             }
         }
-    }
-
-    if (uiState.weighDialogOpen) {
-        AlertDialog(
-            onDismissRequest = viewModel::closeWeighDialog,
-            title = { Text(stringResource(R.string.procurement_action_weigh)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = uiState.grossWeight,
-                        onValueChange = viewModel::onGrossChange,
-                        label = { Text(stringResource(R.string.procurement_weigh_gross)) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    OutlinedTextField(
-                        value = uiState.tareWeight,
-                        onValueChange = viewModel::onTareChange,
-                        label = { Text(stringResource(R.string.procurement_weigh_tare)) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    OutlinedTextField(
-                        value = uiState.moisture,
-                        onValueChange = viewModel::onMoistureChange,
-                        label = { Text(stringResource(R.string.procurement_weigh_moisture)) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    OutlinedTextField(
-                        value = uiState.bagCount,
-                        onValueChange = viewModel::onBagCountChange,
-                        label = { Text(stringResource(R.string.procurement_field_bags)) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = viewModel::submitWeighment, enabled = !uiState.isWorking) {
-                    Text(stringResource(R.string.common_save))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = viewModel::closeWeighDialog) {
-                    Text(stringResource(R.string.common_cancel))
-                }
-            },
-        )
     }
 
     if (uiState.cancelDialogOpen) {
@@ -244,6 +191,7 @@ private fun ProcurementDetailContent(
     actionMessage: String?,
     canCancel: Boolean,
     canReverse: Boolean,
+    canWeigh: Boolean,
     onSubmit: () -> Unit,
     onOpenWeigh: () -> Unit,
     onApplyPrice: () -> Unit,
@@ -281,6 +229,7 @@ private fun ProcurementDetailContent(
             isWorking = isWorking,
             canCancel = canCancel,
             canReverse = canReverse,
+            canWeigh = canWeigh,
             onSubmit = onSubmit,
             onOpenWeigh = onOpenWeigh,
             onApplyPrice = onApplyPrice,
@@ -323,6 +272,7 @@ private fun WorkflowActions(
     isWorking: Boolean,
     canCancel: Boolean,
     canReverse: Boolean,
+    canWeigh: Boolean,
     onSubmit: () -> Unit,
     onOpenWeigh: () -> Unit,
     onApplyPrice: () -> Unit,
@@ -352,11 +302,13 @@ private fun WorkflowActions(
                 onClick = onSubmit,
                 enabled = !isWorking,
             )
-            "pending_weighment" -> KfPrimaryButton(
-                text = stringResource(R.string.procurement_action_weigh),
-                onClick = onOpenWeigh,
-                enabled = !isWorking,
-            )
+            "pending_weighment" -> if (canWeigh) {
+                KfPrimaryButton(
+                    text = stringResource(R.string.procurement_action_weigh),
+                    onClick = onOpenWeigh,
+                    enabled = !isWorking,
+                )
+            }
             "weighed" -> KfPrimaryButton(
                 text = stringResource(R.string.procurement_action_price),
                 onClick = onApplyPrice,

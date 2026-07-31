@@ -121,7 +121,7 @@ Status reflects **code completeness** and **navigation wiring** in `MainNavGraph
 | **Auth** | ✅ | ✅ | 1 | JWT + RBAC session (`SessionManager`, permissions/modules on login); debug legacy fallback when permissions empty |
 | **Dashboard** | ✅ | ✅ | 1 | Home greeting, quick actions, KPI summary cards |
 | **Farmer** | ✅ | ✅ | 1–2 | Full CRUD + `FarmerSyncHandler` — **copy this for new entities**; tabbed detail in Phase 2 |
-| **Procurement** | ✅ | ✅ | 1 | List, detail, create; sync is create-focused |
+| **Procurement** | ✅ | ✅ | 1 | List, detail, create, per-bag weighment screen; sync is create-focused |
 | **Worker** | ✅ | ✅ | 1 | Workers, work orders, attendance + `WorkerSyncHandler` → `:feature:workforce` |
 | **Expense** | ✅ | ✅ | 2–3 | List, detail, form + `ExpenseSyncHandler`; approval flow Phase 3 |
 | **Document** | ✅ | ✅ | 1 | List, CameraX capture, upload, preview |

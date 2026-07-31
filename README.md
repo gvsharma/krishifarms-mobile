@@ -178,7 +178,7 @@ Status reflects **code completeness** and **navigation wiring** in `MainNavGraph
 | **Auth** | ✅ | ✅ | 1 | JWT + `EncryptedSharedPreferences`; migrate to Proto DataStore + biometric |
 | **Dashboard** | ✅ | ✅ | 1 | Refactor for bottom-nav Home tab |
 | **Farmer** | ✅ | ✅ | 1–2 | Reference implementation; tabbed detail in Phase 2 |
-| **Procurement** | ✅ | ✅ | 1 | List, detail, create + `ProcurementSyncHandler` |
+| **Procurement** | ✅ | ✅ | 1 | List, detail, create, per-bag weighment screen + `ProcurementSyncHandler` |
 | **Worker** | ✅ | ✅ | 1 | Workers, work orders, attendance |
 | **Expense** | ✅ | ✅ | 2–3 | Approval flow Phase 3 |
 | **Document** | ✅ | ✅ | 1 | CameraX capture, upload, preview |

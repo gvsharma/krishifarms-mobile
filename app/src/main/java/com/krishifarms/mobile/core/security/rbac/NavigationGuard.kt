@@ -19,6 +19,7 @@ object ScreenAccess {
         ProcurementRoutes.LIST to setOf(Permission.PROCUREMENT_VIEW),
         ProcurementRoutes.CREATE to setOf(Permission.PROCUREMENT_CREATE),
         ProcurementRoutes.DETAIL to setOf(Permission.PROCUREMENT_VIEW),
+        ProcurementRoutes.WEIGHMENT to setOf(Permission.PROCUREMENT_UPDATE),
         Routes.FARMER_PAYMENTS to setOf(Permission.PAYMENT_VIEW),
         Routes.WORKERS to setOf(Permission.WORKER_VIEW),
         Routes.WORKER_DETAIL to setOf(Permission.WORKER_VIEW),

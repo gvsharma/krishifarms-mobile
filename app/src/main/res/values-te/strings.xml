@@ -217,7 +217,16 @@
     <string name="procurement_reason_hint">కనీసం 3 అక్షరాలు</string>
     <string name="procurement_weigh_gross">మొత్తం బరువు (kg)</string>
     <string name="procurement_weigh_tare">టేర్ బరువు (kg)</string>
+    <string name="procurement_weigh_net">నికర బరువు (kg)</string>
     <string name="procurement_weigh_moisture">తేమ %</string>
+    <string name="procurement_weighment_title">బ్యాగ్ బరువు</string>
+    <string name="procurement_weighment_bags_hint">ప్రతి బ్యాగ్ బరువును నమోదు చేయండి. మొత్తాలు స్వయంచాలకంగా లెక్కించబడతాయి.</string>
+    <string name="procurement_weighment_bag_label">బ్యాగ్ %1$d బరువు (kg)</string>
+    <string name="procurement_weighment_add_bag">బ్యాగ్ జోడించండి</string>
+    <string name="procurement_weighment_remove_bag">బ్యాగ్ తొలగించండి</string>
+    <string name="procurement_weighment_summary">బరువు సారాంశం</string>
+    <string name="procurement_weighment_submit">బరువు సమర్పించండి</string>
+    <string name="procurement_weighment_bags_required">ప్రతి బ్యాగ్‌కు బరువు నమోదు చేయండి</string>
     <string name="procurement_workflow_busy">పని జరుగుతోంది…</string>
     <string name="expenses_title">ఖర్చులు</string>
     <string name="expenses_subtitle">వ్యవసాయ మరియు నిర్వహణ ఖర్చులను ట్రాక్ చేయండి</string>

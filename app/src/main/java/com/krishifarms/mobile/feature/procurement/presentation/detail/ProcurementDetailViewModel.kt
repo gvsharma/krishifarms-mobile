@@ -20,7 +20,7 @@ import javax.inject.Inject
 class ProcurementDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val repository: ProcurementRepository,
-    private val permissionManager: PermissionManager,
+    permissionManager: PermissionManager,
 ) : ViewModel() {
 
     private val procurementId: String = checkNotNull(savedStateHandle[ProcurementRoutes.ARG_PROCUREMENT_ID])
@@ -30,6 +30,7 @@ class ProcurementDetailViewModel @Inject constructor(
             canCancel = permissionManager.has(Permission.PROCUREMENT_DELETE),
             canReverse = permissionManager.has(Permission.PROCUREMENT_APPROVE) &&
                 permissionManager.userContext.value?.roles?.contains("OWNER") == true,
+            canWeigh = permissionManager.has(Permission.PROCUREMENT_UPDATE),
         ),
     )
     val uiState: StateFlow<ProcurementDetailUiState> = _uiState.asStateFlow()
@@ -47,16 +48,6 @@ class ProcurementDetailViewModel @Inject constructor(
                         it.copy(
                             isLoading = false,
                             procurement = procurement,
-                            bagCount = if (it.bagCount.isBlank() && procurement != null) {
-                                procurement.bags.toString()
-                            } else {
-                                it.bagCount
-                            },
-                            moisture = if (it.moisture.isBlank() && procurement != null && procurement.moisture > 0) {
-                                procurement.moisture.toString()
-                            } else {
-                                it.moisture
-                            },
                             errorMessage = if (procurement == null) "Procurement not found" else null,
                         )
                     }
@@ -64,8 +55,6 @@ class ProcurementDetailViewModel @Inject constructor(
         }
     }
 
-    fun openWeighDialog() = _uiState.update { it.copy(weighDialogOpen = true, actionMessage = null) }
-    fun closeWeighDialog() = _uiState.update { it.copy(weighDialogOpen = false) }
     fun openCancelDialog() = _uiState.update {
         it.copy(cancelDialogOpen = true, cancelReason = "", actionMessage = null)
     }
@@ -74,35 +63,12 @@ class ProcurementDetailViewModel @Inject constructor(
         it.copy(reverseDialogOpen = true, reverseReason = "", actionMessage = null)
     }
     fun closeReverseDialog() = _uiState.update { it.copy(reverseDialogOpen = false) }
-    fun onGrossChange(value: String) = _uiState.update { it.copy(grossWeight = value) }
-    fun onTareChange(value: String) = _uiState.update { it.copy(tareWeight = value) }
-    fun onMoistureChange(value: String) = _uiState.update { it.copy(moisture = value) }
-    fun onBagCountChange(value: String) = _uiState.update { it.copy(bagCount = value) }
     fun onCancelReasonChange(value: String) = _uiState.update { it.copy(cancelReason = value) }
     fun onReverseReasonChange(value: String) = _uiState.update { it.copy(reverseReason = value) }
 
     fun submit() = runAction { repository.submitProcurement(procurementId) }
     fun applyPrice() = runAction { repository.applyPrice(procurementId) }
     fun confirm() = runAction { repository.confirmProcurement(procurementId) }
-
-    fun submitWeighment() {
-        val state = _uiState.value
-        val gross = state.grossWeight.toDoubleOrNull()
-        if (gross == null || gross <= 0) {
-            _uiState.update { it.copy(actionMessage = "Enter gross weight") }
-            return
-        }
-        runAction {
-            repository.recordWeighment(
-                id = procurementId,
-                grossWeightKg = gross,
-                tareWeightKg = state.tareWeight.toDoubleOrNull() ?: 0.0,
-                moisturePct = state.moisture.toDoubleOrNull(),
-                bagCount = state.bagCount.toIntOrNull(),
-            )
-        }
-        _uiState.update { it.copy(weighDialogOpen = false) }
-    }
 
     fun submitCancel() {
         val reason = _uiState.value.cancelReason.trim()

@@ -228,7 +228,16 @@
     <string name="procurement_reason_hint">At least 3 characters</string>
     <string name="procurement_weigh_gross">Gross weight (kg)</string>
     <string name="procurement_weigh_tare">Tare weight (kg)</string>
+    <string name="procurement_weigh_net">Net weight (kg)</string>
     <string name="procurement_weigh_moisture">Moisture %</string>
+    <string name="procurement_weighment_title">Bag weighment</string>
+    <string name="procurement_weighment_bags_hint">Enter the weight for each bag. Totals are calculated automatically.</string>
+    <string name="procurement_weighment_bag_label">Bag %1$d weight (kg)</string>
+    <string name="procurement_weighment_add_bag">Add bag</string>
+    <string name="procurement_weighment_remove_bag">Remove bag</string>
+    <string name="procurement_weighment_summary">Weighment summary</string>
+    <string name="procurement_weighment_submit">Submit weighment</string>
+    <string name="procurement_weighment_bags_required">Enter a weight for every bag</string>
     <string name="procurement_workflow_busy">Working…</string>
     <string name="expenses_title">Expenses</string>
     <string name="expenses_subtitle">Track farm and operational expenses</string>
